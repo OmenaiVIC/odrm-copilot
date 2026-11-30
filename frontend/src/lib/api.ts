@@ -15,6 +15,18 @@ import type {
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
+// Demo-only credential. Kept in memory so it is never persisted to
+// localStorage/sessionStorage, where XSS could read it.
+let demoBearerToken: string | null = null;
+
+export function setDemoBearerToken(token: string | null): void {
+  demoBearerToken = token;
+}
+
+export function clearDemoBearerToken(): void {
+  demoBearerToken = null;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly detail: unknown;
@@ -53,6 +65,9 @@ export async function apiFetch<T>(
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...(demoBearerToken
+        ? { Authorization: `Bearer ${demoBearerToken}` }
+        : {}),
       ...init.headers,
     },
   });
@@ -173,6 +188,7 @@ export async function getCurrentUser(): Promise<AuthUser> {
 export async function postDemoLogin(): Promise<LoginResponse> {
   return apiFetch<LoginResponse>("/auth/demo", {
     method: "POST",
+    credentials: "include",
   });
 }
 

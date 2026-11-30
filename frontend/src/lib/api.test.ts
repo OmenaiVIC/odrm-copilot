@@ -203,7 +203,7 @@ describe('API Client', () => {
   });
 
   it('getDemoScreenings reads the demo screenings endpoint', async () => {
-    const mockResponse = [{ id: 'permian', label: 'Permian Basin flare cluster' }];
+    const mockResponse = [{ id: 'forcados', label: 'Forcados terminal flare cluster' }];
     vi.mocked(fetch).mockResolvedValueOnce({
       ok: true,
       status: 200,

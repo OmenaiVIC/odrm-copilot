@@ -68,9 +68,9 @@ def _build_screening(
 
 DEMO_SCREENINGS: tuple[DemoScreening, ...] = (
     _build_screening(
-        screening_id="permian-basin-tx",
-        label="Permian Basin flare cluster",
-        location="Permian Basin, TX",
+        screening_id="forcados-terminal-delta",
+        label="Forcados terminal flare cluster",
+        location="Delta State",
         conditions={
             "temperature_c": 800.0,
             "pressure_bar": 10.0,
@@ -89,9 +89,9 @@ DEMO_SCREENINGS: tuple[DemoScreening, ...] = (
         },
     ),
     _build_screening(
-        screening_id="eagle-ford-tx",
-        label="Eagle Ford gathering station",
-        location="Eagle Ford, TX",
+        screening_id="bonny-gas-plant-rivers",
+        label="Bonny gas plant flow station",
+        location="Rivers State",
         conditions={
             "temperature_c": 780.0,
             "pressure_bar": 8.0,
@@ -110,9 +110,9 @@ DEMO_SCREENINGS: tuple[DemoScreening, ...] = (
         },
     ),
     _build_screening(
-        screening_id="bakken-nd",
-        label="Bakken tank battery",
-        location="Bakken, ND",
+        screening_id="qua-iboe-offshore-akwa-ibom",
+        label="Qua Iboe offshore platform",
+        location="Akwa Ibom State",
         conditions={
             "temperature_c": 820.0,
             "pressure_bar": 12.0,

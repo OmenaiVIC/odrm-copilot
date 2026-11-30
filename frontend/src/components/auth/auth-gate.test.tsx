@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { clearDemoBearerToken } from '@/lib/api';
 import { AuthGate } from './auth-gate';
 import { AuthProvider } from './auth-provider';
 
@@ -21,6 +22,32 @@ const jsonResponse = (body: unknown, status = 200) =>
     json: async () => body,
   }) as Response;
 
+const mockDemoSession = () => {
+  vi.mocked(fetch).mockImplementation((input: RequestInfo | URL) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.includes('/auth/demo')) {
+      return Promise.resolve(jsonResponse(demoLoginResponse));
+    }
+    return Promise.resolve(jsonResponse(demoLoginResponse.user));
+  });
+};
+
+const mockDemoSessionRequiringBearer = () => {
+  vi.mocked(fetch).mockImplementation(
+    (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/auth/demo')) {
+        return Promise.resolve(jsonResponse(demoLoginResponse));
+      }
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      if (headers.Authorization === `Bearer ${demoLoginResponse.access_token}`) {
+        return Promise.resolve(jsonResponse(demoLoginResponse.user));
+      }
+      return Promise.resolve(jsonResponse({ detail: 'Not authenticated' }, 401));
+    },
+  );
+};
+
 const renderWithProviders = (ui: React.ReactElement) =>
   render(
     <QueryClientProvider
@@ -37,6 +64,7 @@ const renderWithProviders = (ui: React.ReactElement) =>
 describe('AuthGate demo access', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    clearDemoBearerToken();
     window.history.replaceState({}, '', '/');
   });
 
@@ -46,7 +74,7 @@ describe('AuthGate demo access', () => {
 
   it('auto-authenticates when ?demo=true is present', async () => {
     window.history.replaceState({}, '', '/?demo=true');
-    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(demoLoginResponse));
+    mockDemoSession();
 
     renderWithProviders(
       <AuthGate>
@@ -57,7 +85,51 @@ describe('AuthGate demo access', () => {
     expect(await screen.findByText('Demo dashboard')).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining('/auth/demo'),
-      expect.objectContaining({ method: 'POST' }),
+      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+    );
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/auth/me'),
+      expect.objectContaining({ method: 'GET', credentials: 'include' }),
+    );
+
+    const calls = vi.mocked(fetch).mock.calls;
+    const demoIndex = calls.findIndex(([input]) =>
+      String(input).includes('/auth/demo'),
+    );
+    const meIndex = calls.findIndex(([input]) => String(input).includes('/auth/me'));
+    expect(demoIndex).toBeGreaterThanOrEqual(0);
+    expect(meIndex).toBeGreaterThan(demoIndex);
+  });
+
+  it('authenticates with an in-memory bearer token when the cookie is blocked', async () => {
+    window.history.replaceState({}, '', '/?demo=true');
+    mockDemoSessionRequiringBearer();
+
+    renderWithProviders(
+      <AuthGate>
+        <div>Demo dashboard</div>
+      </AuthGate>,
+    );
+
+    expect(await screen.findByText('Demo dashboard')).toBeInTheDocument();
+
+    const meCall = vi
+      .mocked(fetch)
+      .mock.calls.find(([input]) => String(input).includes('/auth/me'));
+    expect(meCall).toBeDefined();
+    expect(meCall?.[1]).toEqual(
+      expect.objectContaining({
+        credentials: 'include',
+        headers: expect.objectContaining({
+          Authorization: `Bearer ${demoLoginResponse.access_token}`,
+        }),
+      }),
+    );
+    expect(JSON.stringify(localStorage)).not.toContain(
+      demoLoginResponse.access_token,
+    );
+    expect(JSON.stringify(sessionStorage)).not.toContain(
+      demoLoginResponse.access_token,
     );
   });
 
@@ -73,10 +145,18 @@ describe('AuthGate demo access', () => {
     );
 
     const demoButton = await screen.findByRole('button', { name: 'Launch Live Demo' });
-    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(demoLoginResponse));
+    mockDemoSession();
 
     fireEvent.click(demoButton);
 
     expect(await screen.findByText('Demo dashboard')).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/auth/demo'),
+      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+    );
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/auth/me'),
+      expect.objectContaining({ method: 'GET', credentials: 'include' }),
+    );
   });
 });

@@ -2,7 +2,14 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { getCurrentUser, postDemoLogin, postLogin, postLogout } from '@/lib/api';
+import {
+  clearDemoBearerToken,
+  getCurrentUser,
+  postDemoLogin,
+  postLogin,
+  postLogout,
+  setDemoBearerToken,
+} from '@/lib/api';
 import type { AuthUser } from '@/lib/types';
 
 type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
@@ -30,11 +37,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const bootstrap = async () => {
       try {
-        const currentUser = isDemo
-          ? (await postDemoLogin()).user
-          : await getCurrentUser();
+        if (isDemo) {
+          const demo = await postDemoLogin();
+          // In browsers that block the cross-site session cookie, this
+          // in-memory bearer token authenticates the demo requests instead.
+          setDemoBearerToken(demo.access_token);
+        }
+        // Resolve the user from the freshly issued session cookie so the
+        // demo flow works without a pre-existing browser session (incognito).
+        const currentUser = await getCurrentUser();
         setUser(currentUser);
         setStatus('authenticated');
+        if (isDemo) {
+          queryClient.clear();
+        }
       } catch {
         setUser(null);
         setStatus('anonymous');
@@ -42,11 +58,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     void bootstrap();
-  }, []);
+  }, [queryClient]);
 
   // Listen for 401 events from the API client
   useEffect(() => {
     const handleUnauthorized = () => {
+      clearDemoBearerToken();
       setUser(null);
       setStatus('anonymous');
       queryClient.clear();
@@ -62,15 +79,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const demoLogin = async () => {
-    const res = await postDemoLogin();
-    setUser(res.user);
+    const demo = await postDemoLogin();
+    setDemoBearerToken(demo.access_token);
+    const currentUser = await getCurrentUser();
+    setUser(currentUser);
     setStatus('authenticated');
+    queryClient.clear();
   };
 
   const logout = async () => {
     try {
       await postLogout();
     } finally {
+      clearDemoBearerToken();
       setUser(null);
       setStatus('anonymous');
       queryClient.clear();

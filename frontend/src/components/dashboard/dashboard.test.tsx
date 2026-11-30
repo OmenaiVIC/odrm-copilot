@@ -98,9 +98,9 @@ describe('Dashboard', () => {
 
   it('loads a seeded demo screening into the form and results', async () => {
     const demoScreening = {
-      id: 'permian',
-      label: 'Permian Basin flare cluster',
-      location: 'Permian Basin, TX',
+      id: 'forcados',
+      label: 'Forcados terminal flare cluster',
+      location: 'Delta State',
       request: {
         conditions: {
           temperature_c: 800,
@@ -189,11 +189,11 @@ describe('Dashboard', () => {
 
     renderWithProviders(<Dashboard />);
 
-    expect(await screen.findByText('Permian Basin flare cluster')).toBeInTheDocument();
+    expect(await screen.findByText('Forcados terminal flare cluster')).toBeInTheDocument();
     expect(screen.getByText('Demo Screening History')).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Load Permian Basin flare cluster' }),
+      screen.getByRole('button', { name: 'Load Forcados terminal flare cluster' }),
     );
 
     expect(await screen.findByText('90.00%')).toBeInTheDocument();
