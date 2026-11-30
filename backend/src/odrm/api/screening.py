@@ -57,8 +57,8 @@ def build_tea_response(
     result = calculate_tea(inputs)
 
     return TeaResponse(
-        predictions=predictions,
-        model_versions=versions,
+        predictions=dict(predictions),
+        model_versions=dict(versions),
         financials=tea_financials(result),
         warnings=list(result.warnings),
     )

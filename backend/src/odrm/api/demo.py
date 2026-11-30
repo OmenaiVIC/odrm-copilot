@@ -5,7 +5,7 @@ from typing import Any
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict
 
-from odrm.api.schemas import TeaRequest, TeaResponse
+from odrm.api.schemas import PredictRequest, TeaAssumptions, TeaRequest, TeaResponse
 from odrm.api.screening import build_tea_response
 from odrm.auth.dependencies import get_current_user
 
@@ -52,7 +52,10 @@ def _build_screening(
     assumptions: dict[str, Any],
     predictions: dict[str, float],
 ) -> DemoScreening:
-    request = TeaRequest(conditions=conditions, assumptions=assumptions)
+    request = TeaRequest(
+        conditions=PredictRequest(**conditions),
+        assumptions=TeaAssumptions(**assumptions),
+    )
     response = build_tea_response(request, predictions, _MODEL_VERSIONS)
     return DemoScreening(
         id=screening_id,
