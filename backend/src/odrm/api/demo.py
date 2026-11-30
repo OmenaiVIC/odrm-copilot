@@ -33,6 +33,24 @@ _CONSERVATIVE_ASSUMPTIONS: dict[str, Any] = {
     "opex_pct_of_capex_per_year": 7.5,
 }
 
+_FORCADOS_ASSUMPTIONS: dict[str, Any] = {
+    **_GOLDEN_ASSUMPTIONS,
+    "ch4_feed_kmol_per_h": 57.19,
+    "capex_usd": 5_500_000.0,
+}
+
+_BONNY_ASSUMPTIONS: dict[str, Any] = {
+    **_CONSERVATIVE_ASSUMPTIONS,
+    "ch4_feed_kmol_per_h": 73.825,
+    "capex_usd": 6_500_000.0,
+}
+
+_QUA_IBOE_ASSUMPTIONS: dict[str, Any] = {
+    **_GOLDEN_ASSUMPTIONS,
+    "ch4_feed_kmol_per_h": 47.281,
+    "capex_usd": 8_500_000.0,
+}
+
 
 class DemoScreening(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -82,7 +100,7 @@ DEMO_SCREENINGS: tuple[DemoScreening, ...] = (
             "catalyst_loading_wt_pct": 10.0,
             "n2_dilution_mol_pct": None,
         },
-        assumptions=_GOLDEN_ASSUMPTIONS,
+        assumptions=_FORCADOS_ASSUMPTIONS,
         predictions={
             "ch4_conversion": 0.8896689414978027,
             "syngas_yield_mol_per_mol_ch4": 2.970041036605835,
@@ -103,7 +121,7 @@ DEMO_SCREENINGS: tuple[DemoScreening, ...] = (
             "catalyst_loading_wt_pct": 8.0,
             "n2_dilution_mol_pct": 2.0,
         },
-        assumptions=_CONSERVATIVE_ASSUMPTIONS,
+        assumptions=_BONNY_ASSUMPTIONS,
         predictions={
             "ch4_conversion": 0.9358344078063965,
             "syngas_yield_mol_per_mol_ch4": 2.8991122245788574,
@@ -124,7 +142,7 @@ DEMO_SCREENINGS: tuple[DemoScreening, ...] = (
             "catalyst_loading_wt_pct": 5.0,
             "n2_dilution_mol_pct": None,
         },
-        assumptions=_GOLDEN_ASSUMPTIONS,
+        assumptions=_QUA_IBOE_ASSUMPTIONS,
         predictions={
             "ch4_conversion": 0.8828096389770508,
             "syngas_yield_mol_per_mol_ch4": 2.9343693256378174,

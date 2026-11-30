@@ -197,7 +197,173 @@ describe('Dashboard', () => {
     );
 
     expect(await screen.findByText('90.00%')).toBeInTheDocument();
+    expect(screen.getAllByText('50.00%')).toHaveLength(2);
     expect(screen.getAllByText('1.50 years')).toHaveLength(2);
+  });
+
+  it('renders a realistic ROI spread across the seeded demo cards', async () => {
+    const baseConditions = {
+      temperature_c: 800,
+      pressure_bar: 10,
+      ch4_o2_ratio: 2,
+      co2_ch4_ratio: 0.5,
+      h2o_ch4_ratio: 0.2,
+      ghsv_per_h: 5000,
+      catalyst: 'Ni/Al2O3',
+      catalyst_loading_wt_pct: 10,
+      n2_dilution_mol_pct: null,
+    };
+    const baseAssumptions = {
+      ch4_feed_kmol_per_h: 100,
+      natural_gas_price_usd_per_mmbtu: 3.25,
+      syngas_price_usd_per_kmol: 4.1,
+      carbon_credit_price_usd_per_tonne_co2e: 28.5,
+      co2_utilization_fraction: 0.4,
+      capex_usd: 5000000,
+      opex_pct_of_capex_per_year: 5,
+      operating_hours_per_day: 24,
+      operating_days_per_year: 330,
+    };
+    const baseFinancials = {
+      syngas_kmol_per_day: 100,
+      syngas_nm3_per_day: 100,
+      syngas_revenue_usd_per_day: 100,
+      co2_consumed_tonnes_per_day: 10,
+      carbon_credit_value_usd_per_day: 100,
+      total_revenue_usd_per_day: 200,
+      feed_cost_usd_per_day: 50,
+      opex_usd_per_day: 10,
+      net_cash_flow_usd_per_day: 140,
+      annual_net_cash_flow_usd: 46200,
+      currency: 'USD',
+    };
+    const baseResponse = {
+      predictions: { ch4_conversion: 0.89, syngas_yield_mol_per_mol_ch4: 2.97 },
+      model_versions: { ch4_conversion: 'v1', syngas_yield_mol_per_mol_ch4: 'v1' },
+      warnings: [],
+    };
+    const demoScreenings = [
+      {
+        id: 'forcados-terminal-delta',
+        label: 'Forcados terminal flare cluster',
+        location: 'Delta State',
+        request: {
+          conditions: baseConditions,
+          assumptions: {
+            ...baseAssumptions,
+            ch4_feed_kmol_per_h: 57.19,
+            capex_usd: 5500000,
+          },
+        },
+        response: {
+          ...baseResponse,
+          financials: { ...baseFinancials, roi_pct: 77.0, payback_years: 1.2987 },
+        },
+      },
+      {
+        id: 'bonny-gas-plant-rivers',
+        label: 'Bonny gas plant flow station',
+        location: 'Rivers State',
+        request: {
+          conditions: baseConditions,
+          assumptions: {
+            ...baseAssumptions,
+            ch4_feed_kmol_per_h: 73.825,
+            syngas_price_usd_per_kmol: 2.8,
+            capex_usd: 6500000,
+            opex_pct_of_capex_per_year: 7.5,
+          },
+        },
+        response: {
+          ...baseResponse,
+          financials: { ...baseFinancials, roi_pct: 46.0, payback_years: 2.1739 },
+        },
+      },
+      {
+        id: 'qua-iboe-offshore-akwa-ibom',
+        label: 'Qua Iboe offshore platform',
+        location: 'Akwa Ibom State',
+        request: {
+          conditions: baseConditions,
+          assumptions: {
+            ...baseAssumptions,
+            ch4_feed_kmol_per_h: 47.281,
+            capex_usd: 8500000,
+          },
+        },
+        response: {
+          ...baseResponse,
+          financials: { ...baseFinancials, roi_pct: 38.0, payback_years: 2.6316 },
+        },
+      },
+    ];
+
+    vi.mocked(fetch).mockImplementation((input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/auth/me')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: '1',
+            email: 'demo@example.com',
+            role: 'demo_reviewer',
+          }),
+        } as Response);
+      }
+      if (url.includes('/demo/screenings')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => demoScreenings,
+        } as Response);
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          natural_gas_price_usd_per_mmbtu: 3.25,
+          syngas_price_usd_per_kmol: 4.1,
+          carbon_credit_price_usd_per_tonne_co2e: 28.5,
+          currency: 'USD',
+          source: 'mock-fixture-v1',
+          is_mock: true,
+          as_of: '2026-11-04T12:00:00Z',
+          cached: false,
+          cache_ttl_seconds: 86400,
+        }),
+      } as Response);
+    });
+
+    renderWithProviders(<Dashboard />);
+
+    const cards = await screen.findAllByRole('article');
+    expect(cards).toHaveLength(3);
+    expect(screen.getByText('Demo Screening History')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Demo dataset modeled on public satellite flare detections; figures are screening estimates, not bankable.',
+      ),
+    ).toBeInTheDocument();
+
+    const roiPcts = cards.map((card) =>
+      Number.parseFloat(card.querySelectorAll('dd')[0]?.textContent ?? ''),
+    );
+    const paybacks = cards.map((card) =>
+      Number.parseFloat(card.querySelectorAll('dd')[1]?.textContent ?? ''),
+    );
+
+    expect(roiPcts).toEqual([77, 46, 38]);
+    expect(roiPcts.every((value) => value > 100)).toBe(false);
+    expect(roiPcts.some((value) => value < 60)).toBe(true);
+    expect(paybacks.some((value) => value > 1.5)).toBe(true);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Load Qua Iboe offshore platform' }),
+    );
+
+    expect(await screen.findAllByText('38.00%')).toHaveLength(2);
+    expect(screen.getAllByText('2.63 years')).toHaveLength(2);
   });
 
   it('submits the form and renders results', async () => {

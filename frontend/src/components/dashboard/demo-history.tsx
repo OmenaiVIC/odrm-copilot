@@ -58,7 +58,7 @@ export function DemoHistory({ enabled, onSelect }: DemoHistoryProps) {
                 <dl className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <dt className="text-xs text-gray-500">ROI</dt>
-                    <dd className="font-semibold text-green-600">{financials.roi_pct.toFixed(1)}%</dd>
+                    <dd className="font-semibold text-green-600">{financials.roi_pct.toFixed(2)}%</dd>
                   </div>
                   <div>
                     <dt className="text-xs text-gray-500">Payback</dt>
@@ -81,6 +81,11 @@ export function DemoHistory({ enabled, onSelect }: DemoHistoryProps) {
           })}
         </div>
       )}
+
+      <p className="mt-4 text-xs text-gray-500 dark:text-gray-400">
+        Demo dataset modeled on public satellite flare detections; figures are screening estimates,
+        not bankable.
+      </p>
     </section>
   );
 }
