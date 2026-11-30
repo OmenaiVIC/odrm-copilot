@@ -52,6 +52,7 @@ def service(
         repository,
         RecordingHasher(),
         TokenService(settings, clock=lambda: _NOW_TS),
+        settings,
     )
 
 
@@ -233,12 +234,14 @@ def test_expired_token_returns_401(
         repository,
         RecordingHasher(),
         TokenService(settings, clock=lambda: _NOW_TS),
+        settings,
     )
     token = issuing_service.issue_access_token(user)
     expired_service = AuthService(
         repository,
         RecordingHasher(),
         TokenService(settings, clock=lambda: _LATER_TS),
+        settings,
     )
     test_app = FastAPI()
     test_app.state.settings = settings

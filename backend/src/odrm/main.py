@@ -8,6 +8,7 @@ from odrm.agents.orchestrator import AgentService
 from odrm.agents.providers import build_chat_model
 from odrm.agents.tea_client import InProcessTeaClient
 from odrm.api.chat import router as chat_router
+from odrm.api.demo import router as demo_router
 from odrm.api.detection import router as detection_router
 from odrm.api.evidence import router as evidence_router
 from odrm.api.report import EXPOSED_HEADERS
@@ -21,6 +22,7 @@ from odrm.auth.router import router as auth_router
 from odrm.auth.service import AuthService
 from odrm.auth.tokens import TokenService
 from odrm.core.config import Settings
+from odrm.core.rate_limit import DemoRateLimiter
 from odrm.db import create_session_factory
 from odrm.detection.base import DetectionSource
 from odrm.detection.mock_nogiet import MockNogietAdapter
@@ -55,6 +57,10 @@ def create_app(
 
     app = FastAPI(title="ODRM-Copilot API")
     app.state.settings = settings
+    app.state.demo_rate_limiter = DemoRateLimiter(
+        limit=settings.demo_rate_limit_per_minute,
+        window_seconds=settings.demo_rate_limit_window_seconds,
+    )
     
     session_factory = create_session_factory(settings.database_url)
     
@@ -77,7 +83,12 @@ def create_app(
 
     token_service = TokenService(settings)
     app.state.token_service = token_service
-    app.state.auth_service = AuthService(repository, PasswordHasher(), token_service)
+    app.state.auth_service = AuthService(
+        repository,
+        PasswordHasher(),
+        token_service,
+        settings,
+    )
 
     origins = getattr(settings, "cors_origins", "*")
     if isinstance(origins, str):
@@ -117,6 +128,7 @@ def create_app(
     )
 
     app.include_router(auth_router, prefix="/api/v1")
+    app.include_router(demo_router, prefix="/api/v1")
     app.include_router(whitelist_router, prefix="/api/v1")
     app.include_router(predict_router, prefix="/api/v1", tags=["predict"])
     app.include_router(market_router, prefix="/api/v1", tags=["market"])

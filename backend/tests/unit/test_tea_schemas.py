@@ -63,7 +63,7 @@ def test_engineering_assumptions_default_when_omitted() -> None:
         payload["assumptions"].pop(field)
 
     assumptions = TeaRequest.model_validate(payload).assumptions
-    assert assumptions.co2_utilization_fraction == 0.0
+    assert assumptions.co2_utilization_fraction == 0.4
     assert assumptions.opex_pct_of_capex_per_year == 5.0
     assert assumptions.operating_hours_per_day == 24.0
     assert assumptions.operating_days_per_year == 330.0

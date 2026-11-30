@@ -221,7 +221,7 @@ def test_engineering_defaults_apply_when_omitted() -> None:
         carbon_credit_price_usd_per_tonne_co2e=25.0,
         capex_usd=5_000_000.0,
     )
-    assert inputs.co2_utilization_fraction == 0.0
+    assert inputs.co2_utilization_fraction == 0.4
     assert inputs.opex_pct_of_capex_per_year == 5.0
     assert inputs.operating_hours_per_day == 24.0
     assert inputs.operating_days_per_year == 330.0

@@ -83,7 +83,7 @@ describe('DetectionPanel', () => {
     renderPanel();
 
     expect((await screen.findAllByText('mock-nogiet-001')).length).toBeGreaterThan(0);
-    expect(screen.getByText('mock-nogiet-005')).toBeInTheDocument();
+    expect((await screen.findAllByText('mock-nogiet-005')).length).toBeGreaterThan(0);
     expect(screen.getByText('SYNTHETIC DATA')).toBeInTheDocument();
     expect(screen.getByText('4.8156, 7.0498')).toBeInTheDocument();
     expect(screen.getByText('2,450 ppb')).toBeInTheDocument();

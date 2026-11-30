@@ -5,6 +5,7 @@ import type {
   LoginResponse,
   AuthUser,
   ChatMessage,
+  DemoScreening,
   Hotspot,
   WhitelistApplication,        
   WhitelistApplicationList,    
@@ -165,6 +166,18 @@ export async function postLogin(
 
 export async function getCurrentUser(): Promise<AuthUser> {
   return apiFetch<AuthUser>("/auth/me", {
+    method: "GET",
+  });
+}
+
+export async function postDemoLogin(): Promise<LoginResponse> {
+  return apiFetch<LoginResponse>("/auth/demo", {
+    method: "POST",
+  });
+}
+
+export async function getDemoScreenings(): Promise<DemoScreening[]> {
+  return apiFetch<DemoScreening[]>("/demo/screenings", {
     method: "GET",
   });
 }

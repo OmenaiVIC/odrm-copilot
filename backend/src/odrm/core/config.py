@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     auth_cookie_secure: bool = False
     auth_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
     rate_limit_enabled: bool = True
+    demo_token_minutes: int = Field(default=60, ge=1, le=1_440)
+    demo_user_id: str = "demo-reviewer"
+    demo_user_email: str = "demo@valoris.demo"
+    demo_rate_limit_per_minute: int = Field(default=20, ge=1, le=10_000)
+    demo_rate_limit_window_seconds: int = Field(default=60, ge=1, le=86_400)
     max_request_bytes: int = Field(default=65_536, ge=1_024, le=1_048_576)
 
     @model_validator(mode="after")

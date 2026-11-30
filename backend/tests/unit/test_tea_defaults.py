@@ -14,7 +14,7 @@ def test_engineering_default_values() -> None:
     assert DEFAULT_OPERATING_HOURS_PER_DAY == 24.0
     assert DEFAULT_OPERATING_DAYS_PER_YEAR == 330.0
     assert DEFAULT_OPEX_PCT_OF_CAPEX_PER_YEAR == 5.0
-    assert DEFAULT_CO2_UTILIZATION_FRACTION == 0.0
+    assert DEFAULT_CO2_UTILIZATION_FRACTION == 0.4
 
 
 def test_provenance_covers_every_default() -> None:

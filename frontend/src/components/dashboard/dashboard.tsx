@@ -6,12 +6,13 @@ import { useMarketPrices } from '@/hooks/use-market-prices';
 import { postTea } from '@/lib/api';
 import { DetectionPanel } from '@/components/detection/detection-panel';
 import { ConditionsFields, ConditionsState } from './conditions-fields';
+import { DemoHistory } from './demo-history';
 import { FinancialFields, FinancialState } from './financial-fields';
 import { MarketPricePanel } from './market-price-panel';
 import { ResultsPanel } from './results-panel';
 import { RoadmapBanner } from './roadmap-banner';
 import { validateNumber, BOUNDS } from '@/lib/validation';
-import { TeaRequest } from '@/lib/types';
+import { DemoScreening, TeaRequest } from '@/lib/types';
 import { useAuth } from '@/components/auth/auth-provider';
 
 const DEFAULT_CONDITIONS: ConditionsState = {
@@ -31,12 +32,45 @@ const DEFAULT_FINANCIALS: FinancialState = {
   natural_gas_price_usd_per_mmbtu: '3.25',
   syngas_price_usd_per_kmol: '4.10',
   carbon_credit_price_usd_per_tonne_co2e: '28.50',
-  co2_utilization_fraction: '0.0',
+  co2_utilization_fraction: '0.40',
   capex_usd: '5000000',
   opex_pct_of_capex_per_year: '5.0',
   operating_hours_per_day: '24.0',
   operating_days_per_year: '330.0',
 };
+
+const numberText = (value: number | null | undefined) =>
+  value === null || value === undefined ? '' : String(value);
+
+function toConditionsState(conditions: TeaRequest['conditions']): ConditionsState {
+  return {
+    temperature_c: String(conditions.temperature_c),
+    pressure_bar: String(conditions.pressure_bar),
+    ch4_o2_ratio: String(conditions.ch4_o2_ratio),
+    co2_ch4_ratio: String(conditions.co2_ch4_ratio),
+    h2o_ch4_ratio: String(conditions.h2o_ch4_ratio),
+    ghsv_per_h: String(conditions.ghsv_per_h),
+    catalyst: conditions.catalyst,
+    catalyst_loading_wt_pct: numberText(conditions.catalyst_loading_wt_pct),
+    n2_dilution_mol_pct: numberText(conditions.n2_dilution_mol_pct),
+  };
+}
+
+function toFinancialState(assumptions: TeaRequest['assumptions']): FinancialState {
+  return {
+    ch4_feed_kmol_per_h: String(assumptions.ch4_feed_kmol_per_h),
+    natural_gas_price_usd_per_mmbtu: String(assumptions.natural_gas_price_usd_per_mmbtu),
+    syngas_price_usd_per_kmol: String(assumptions.syngas_price_usd_per_kmol),
+    carbon_credit_price_usd_per_tonne_co2e: String(
+      assumptions.carbon_credit_price_usd_per_tonne_co2e,
+    ),
+    co2_utilization_fraction: String(assumptions.co2_utilization_fraction),
+    capex_usd: String(assumptions.capex_usd),
+    opex_pct_of_capex_per_year: numberText(assumptions.opex_pct_of_capex_per_year),
+    operating_hours_per_day: numberText(assumptions.operating_hours_per_day),
+    operating_days_per_year: numberText(assumptions.operating_days_per_year),
+  };
+}
 
 export function Dashboard() {
   const { user, logout } = useAuth();
@@ -46,6 +80,7 @@ export function Dashboard() {
   
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [hasEditedPrices, setHasEditedPrices] = useState(false);
+  const [demoSelection, setDemoSelection] = useState<DemoScreening | null>(null);
 
   const marketQuery = useMarketPrices();
   
@@ -94,6 +129,29 @@ export function Dashboard() {
     }
   };
 
+  const handleUseConservativeBaseline = () => {
+    setFinancials((prev) => ({
+      ...prev,
+      natural_gas_price_usd_per_mmbtu: '3.25',
+      syngas_price_usd_per_kmol: '2.80',
+      carbon_credit_price_usd_per_tonne_co2e: '28.50',
+      capex_usd: '8000000',
+      opex_pct_of_capex_per_year: '7.5',
+    }));
+    setErrors({});
+    setHasEditedPrices(true);
+    setDemoSelection(null);
+  };
+
+  const handleSelectDemoScreening = (screening: DemoScreening) => {
+    setConditions(toConditionsState(screening.request.conditions));
+    setFinancials(toFinancialState(screening.request.assumptions));
+    setErrors({});
+    setHasEditedPrices(true);
+    setDemoSelection(screening);
+    teaMutation.reset();
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
@@ -131,8 +189,12 @@ export function Dashboard() {
       assumptions: finParsed as unknown as TeaRequest['assumptions'],
     };
 
+    setDemoSelection(null);
     teaMutation.mutate(payload);
   };
+
+  const resultData = demoSelection?.response ?? teaMutation.data;
+  const resultRequest = demoSelection?.request ?? teaMutation.variables;
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-8 flex flex-col gap-8">
@@ -164,6 +226,11 @@ export function Dashboard() {
 
       <DetectionPanel />
 
+      <DemoHistory
+        enabled={user?.role === 'demo_reviewer'}
+        onSelect={handleSelectDemoScreening}
+      />
+
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         
         {/* LEFT COLUMN: Inputs */}
@@ -174,7 +241,17 @@ export function Dashboard() {
           </section>
 
           <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 flex flex-col gap-6">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">2. Financial Assumptions</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">2. Financial Assumptions</h2>
+              <button
+                type="button"
+                onClick={handleUseConservativeBaseline}
+                title="Applies 8M CAPEX, 7.5% OPEX, and 2.80 syngas pricing for a ~23-month payback at default conditions."
+                className="rounded-lg border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950/30 transition-colors"
+              >
+                Conservative Baseline
+              </button>
+            </div>
             
             <MarketPricePanel 
               data={marketQuery.data} 
@@ -200,10 +277,10 @@ export function Dashboard() {
         <div className="sticky top-8">
           <h2 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">3. Screening Result</h2>
           <ResultsPanel 
-            data={teaMutation.data} 
+            data={resultData} 
             isLoading={teaMutation.isPending} 
             isError={teaMutation.isError} 
-            request={teaMutation.variables}
+            request={resultRequest}
           />
           {teaMutation.isError && (
             <div className="mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-800 dark:bg-red-900/30 dark:text-red-400">

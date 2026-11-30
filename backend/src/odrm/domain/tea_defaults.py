@@ -7,7 +7,7 @@ from typing import Final
 DEFAULT_OPERATING_HOURS_PER_DAY: Final = 24.0
 DEFAULT_OPERATING_DAYS_PER_YEAR: Final = 330.0
 DEFAULT_OPEX_PCT_OF_CAPEX_PER_YEAR: Final = 5.0
-DEFAULT_CO2_UTILIZATION_FRACTION: Final = 0.0
+DEFAULT_CO2_UTILIZATION_FRACTION: Final = 0.4
 
 ENGINEERING_DEFAULT_PROVENANCE: Final[Mapping[str, str]] = MappingProxyType(
     {
@@ -22,8 +22,8 @@ ENGINEERING_DEFAULT_PROVENANCE: Final[Mapping[str, str]] = MappingProxyType(
             "into one annual charge; caller-overridable."
         ),
         "DEFAULT_CO2_UTILIZATION_FRACTION": (
-            "Conservative default: no carbon-credit value is invented unless the caller "
-            "supplies a utilization fraction."
+            "Screening default: 40 % of produced CO2 is assumed utilized for credit "
+            "value; caller-overridable."
         ),
     }
 )

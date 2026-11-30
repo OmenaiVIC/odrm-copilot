@@ -68,6 +68,14 @@ export interface TeaResponse {
   warnings: string[];
 }
 
+export interface DemoScreening {
+  id: string;
+  label: string;
+  location: string;
+  request: TeaRequest;
+  response: TeaResponse;
+}
+
 export type ChatStatus = 'ok' | 'needs_input';
 
 export type ChatRole = 'user' | 'assistant';

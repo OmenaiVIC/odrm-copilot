@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { getMarketPrices, postChat, postTea, downloadReport, ApiError } from './api';
+import {
+  getMarketPrices,
+  getDemoScreenings,
+  postChat,
+  postDemoLogin,
+  postTea,
+  downloadReport,
+  ApiError,
+} from './api';
 
 // Mock global fetch
 global.fetch = vi.fn();
@@ -168,6 +176,45 @@ describe('API Client', () => {
         credentials: 'include',
         headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
       })
+    );
+    expect(result).toEqual(mockResponse);
+  });
+
+  it('postDemoLogin posts to the demo auth endpoint', async () => {
+    const mockResponse = {
+      access_token: 'demo-token',
+      token_type: 'bearer',
+      expires_in: 1800,
+      user: { id: 'demo', email: 'demo@example.com', role: 'demo_reviewer' },
+    };
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => mockResponse,
+    } as Response);
+
+    const result = await postDemoLogin();
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/auth/demo'),
+      expect.objectContaining({ method: 'POST', credentials: 'include' })
+    );
+    expect(result).toEqual(mockResponse);
+  });
+
+  it('getDemoScreenings reads the demo screenings endpoint', async () => {
+    const mockResponse = [{ id: 'permian', label: 'Permian Basin flare cluster' }];
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => mockResponse,
+    } as Response);
+
+    const result = await getDemoScreenings();
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/demo/screenings'),
+      expect.objectContaining({ method: 'GET', credentials: 'include' })
     );
     expect(result).toEqual(mockResponse);
   });

@@ -1,13 +1,16 @@
 import logging
 import uuid
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from odrm.agents.orchestrator import AgentService
 from odrm.agents.providers import build_chat_model
 from odrm.agents.tea_client import InProcessTeaClient
+from odrm.api.rate_limit import enforce_demo_rate_limit
 from odrm.api.schemas import ChatRequest, ChatResponse
 from odrm.auth.dependencies import get_current_user
+from odrm.auth.models import User
 
 logger = logging.getLogger(__name__)
 router = APIRouter(dependencies=[Depends(get_current_user)])
@@ -26,7 +29,12 @@ def _invalid_messages(request_id: str, message: str) -> HTTPException:
 
 
 @router.post("/chat", response_model=ChatResponse)
-def handle_chat(payload: ChatRequest, request: Request) -> ChatResponse:
+def handle_chat(
+    payload: ChatRequest,
+    request: Request,
+    user: Annotated[User, Depends(get_current_user)],
+) -> ChatResponse:
+    enforce_demo_rate_limit(request, user)
     request_id = str(uuid.uuid4())
     settings = request.app.state.settings
 

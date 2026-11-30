@@ -1,0 +1,17 @@
+name: Keep API warm
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        run: >-
+          curl --fail --silent --show-error --max-time 60 --retry 2 --retry-delay 5
+          https://valoris-api-dzaz.onrender.com/health

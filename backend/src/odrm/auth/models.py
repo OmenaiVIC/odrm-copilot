@@ -7,8 +7,10 @@ from uuid import uuid4
 from sqlalchemy import Boolean, DateTime, String, func, true
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, validates
 
-UserRole = Literal["admin", "commercial", "viewer"]
-USER_ROLES: frozenset[str] = frozenset({"admin", "commercial", "viewer"})
+UserRole = Literal["admin", "commercial", "viewer", "demo_reviewer"]
+USER_ROLES: frozenset[str] = frozenset(
+    {"admin", "commercial", "viewer", "demo_reviewer"}
+)
 
 
 class Base(DeclarativeBase):

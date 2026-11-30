@@ -61,8 +61,9 @@ def service(
     repository: InMemoryUserRepository,
     hasher: RecordingHasher,
     tokens: TokenService,
+    settings: Settings,
 ) -> AuthService:
-    return AuthService(repository, hasher, tokens)
+    return AuthService(repository, hasher, tokens, settings)
 
 
 def test_authenticate_returns_active_user(
@@ -197,6 +198,7 @@ def test_resolve_token_rejects_expired_token(
         repository,
         hasher,
         TokenService(settings, clock=lambda: _LATER_TS),
+        settings,
     )
 
     with pytest.raises(AuthenticationError, match=r"Authentication required\."):

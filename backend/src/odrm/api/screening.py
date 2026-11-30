@@ -29,8 +29,16 @@ def run_screening(
     request: TeaRequest,
     models: Mapping[str, tuple[Any, dict[str, Any]]],
 ) -> TeaResponse:
-    assumptions = request.assumptions
     predictions, versions = predict_surrogates(models, request.conditions.model_dump())
+    return build_tea_response(request, predictions, versions)
+
+
+def build_tea_response(
+    request: TeaRequest,
+    predictions: Mapping[str, float],
+    versions: Mapping[str, str],
+) -> TeaResponse:
+    assumptions = request.assumptions
     inputs = TeaInputs(
         syngas_yield_mol_per_mol_ch4=predictions["syngas_yield_mol_per_mol_ch4"],
         ch4_feed_kmol_per_h=assumptions.ch4_feed_kmol_per_h,

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { getCurrentUser, postLogin, postLogout } from '@/lib/api';
+import { getCurrentUser, postDemoLogin, postLogin, postLogout } from '@/lib/api';
 import type { AuthUser } from '@/lib/types';
 
 type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
@@ -11,6 +11,7 @@ interface AuthContextType {
   status: AuthStatus;
   user: AuthUser | null;
   login: (email: string, password: string) => Promise<void>;
+  demoLogin: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -23,15 +24,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Bootstrapping auth on mount
   useEffect(() => {
-    getCurrentUser()
-      .then((u) => {
-        setUser(u);
+    const isDemo =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('demo') === 'true';
+
+    const bootstrap = async () => {
+      try {
+        const currentUser = isDemo
+          ? (await postDemoLogin()).user
+          : await getCurrentUser();
+        setUser(currentUser);
         setStatus('authenticated');
-      })
-      .catch(() => {
+      } catch {
         setUser(null);
         setStatus('anonymous');
-      });
+      }
+    };
+
+    void bootstrap();
   }, []);
 
   // Listen for 401 events from the API client
@@ -51,6 +61,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setStatus('authenticated');
   };
 
+  const demoLogin = async () => {
+    const res = await postDemoLogin();
+    setUser(res.user);
+    setStatus('authenticated');
+  };
+
   const logout = async () => {
     try {
       await postLogout();
@@ -62,7 +78,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ status, user, login, logout }}>
+    <AuthContext.Provider value={{ status, user, login, demoLogin, logout }}>
       {children}
     </AuthContext.Provider>
   );

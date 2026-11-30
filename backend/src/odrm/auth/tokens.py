@@ -43,13 +43,21 @@ class TokenService:
         self._access_token_minutes = settings.jwt_access_token_minutes
         self._clock = clock or time.time
 
-    def issue_access_token(self, *, user_id: str, email: str, role: str) -> str:
+    def issue_access_token(
+        self,
+        *,
+        user_id: str,
+        email: str,
+        role: str,
+        expires_minutes: int | None = None,
+    ) -> str:
+        minutes = self._access_token_minutes if expires_minutes is None else expires_minutes
         issued_at = int(self._clock())
         payload = {
             "iss": self._issuer,
             "aud": self._audience,
             "iat": issued_at,
-            "exp": issued_at + self._access_token_minutes * 60,
+            "exp": issued_at + minutes * 60,
             "jti": str(uuid4()),
             "sub": user_id,
             "email": email,

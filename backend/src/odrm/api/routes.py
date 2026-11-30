@@ -1,7 +1,9 @@
 import logging
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
+from odrm.api.rate_limit import enforce_demo_rate_limit
 from odrm.api.schemas import (
     MarketPricesResponse,
     PredictRequest,
@@ -11,6 +13,7 @@ from odrm.api.schemas import (
 )
 from odrm.api.screening import run_screening
 from odrm.auth.dependencies import get_current_user
+from odrm.auth.models import User
 from odrm.domain.tea import TeaCalculationError, TeaInputError
 from odrm.ml.features import TARGETS
 from odrm.services.market_data import MarketDataError, MarketDataService
@@ -27,7 +30,12 @@ market_router = APIRouter(dependencies=[Depends(get_current_user)])
 
 
 @router.post("/predict", response_model=PredictResponse)
-def predict(request: PredictRequest, req: Request) -> PredictResponse:
+def predict(
+    request: PredictRequest,
+    req: Request,
+    user: Annotated[User, Depends(get_current_user)],
+) -> PredictResponse:
+    enforce_demo_rate_limit(req, user)
     try:
         predictions, versions = predict_surrogates(req.app.state.models, request.model_dump())
     except ModelUnavailableError as exc:

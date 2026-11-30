@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { ResultsPanel } from './results-panel';
 import { TeaRequest, TeaResponse } from '@/lib/types';
 
@@ -10,6 +10,10 @@ vi.mock('./report-download', () => ({
 }));
 
 describe('ResultsPanel', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   const mockData: TeaResponse = {
     predictions: { ch4_conversion: 0.85, syngas_yield_mol_per_mol_ch4: 2.41 },
     model_versions: { ch4_conversion: 'v1-123', syngas_yield_mol_per_mol_ch4: 'v1-456' },
@@ -34,6 +38,19 @@ describe('ResultsPanel', () => {
   it('renders empty state when no data', () => {
     render(<ResultsPanel isLoading={false} isError={false} />);
     expect(screen.getByText(/Enter plant conditions/i)).toBeInTheDocument();
+  });
+
+  it('shows the waking message when a screening takes more than two seconds', () => {
+    vi.useFakeTimers();
+    render(<ResultsPanel isLoading={true} isError={false} />);
+
+    expect(screen.getByText('Running screening...')).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    expect(screen.getByText('Waking physics engine...')).toBeInTheDocument();
   });
 
   it('renders predictions and financials correctly', () => {

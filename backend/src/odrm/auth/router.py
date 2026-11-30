@@ -13,6 +13,23 @@ from odrm.core.config import Settings
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
+def _set_auth_cookie(
+    settings: Settings,
+    response: Response,
+    token: str,
+    expires_in: int,
+) -> None:
+    response.set_cookie(
+        key=settings.auth_cookie_name,
+        value=token,
+        max_age=expires_in,
+        path=settings.api_prefix,
+        secure=settings.auth_cookie_secure,
+        httponly=True,
+        samesite=settings.auth_cookie_samesite,
+    )
+
+
 @router.post("/login", response_model=LoginResponse)
 def login(
     payload: LoginRequest,
@@ -34,15 +51,22 @@ def login(
 
     expires_in = settings.jwt_access_token_minutes * 60
     token = auth_service.issue_access_token(user)
-    response.set_cookie(
-        key=settings.auth_cookie_name,
-        value=token,
-        max_age=expires_in,
-        path=settings.api_prefix,
-        secure=settings.auth_cookie_secure,
-        httponly=True,
-        samesite=settings.auth_cookie_samesite,
+    _set_auth_cookie(settings, response, token, expires_in)
+    response.headers["Cache-Control"] = "no-store"
+    return LoginResponse(
+        access_token=token,
+        expires_in=expires_in,
+        user=UserPublic.from_user(user),
     )
+
+
+@router.post("/demo", response_model=LoginResponse)
+def demo(request: Request, response: Response) -> LoginResponse:
+    settings: Settings = request.app.state.settings
+    auth_service: AuthService = request.app.state.auth_service
+    user, token = auth_service.issue_demo_token()
+    expires_in = settings.demo_token_minutes * 60
+    _set_auth_cookie(settings, response, token, expires_in)
     response.headers["Cache-Control"] = "no-store"
     return LoginResponse(
         access_token=token,

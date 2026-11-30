@@ -43,7 +43,7 @@ def test_valid_payload_returns_typed_request() -> None:
 
     assert isinstance(request, TeaRequest)
     assert request.conditions.temperature_c == 750.0
-    assert request.assumptions.co2_utilization_fraction == 0.0
+    assert request.assumptions.co2_utilization_fraction == 0.4
 
 
 @pytest.mark.parametrize(

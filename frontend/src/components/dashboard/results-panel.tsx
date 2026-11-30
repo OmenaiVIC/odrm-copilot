@@ -1,4 +1,5 @@
 import { TeaRequest, TeaResponse } from '@/lib/types';
+import { LoadingState } from './loading-state';
 import { ReportDownload } from './report-download';
 
 interface ResultsPanelProps {
@@ -19,8 +20,8 @@ const WARNING_MESSAGES: Record<string, string> = {
 export function ResultsPanel({ data, request, isLoading, isError }: ResultsPanelProps) {
   if (isLoading) {
     return (
-      <div className="flex h-full min-h-[400px] animate-pulse flex-col items-center justify-center rounded-xl bg-gray-100 p-6 dark:bg-zinc-800" aria-busy="true">
-        <p className="text-gray-500 font-medium">Running screening...</p>
+      <div className="flex h-full min-h-[400px] flex-col items-center justify-center rounded-xl bg-gray-100 p-6 dark:bg-zinc-800">
+        <LoadingState label="Running screening..." />
       </div>
     );
   }
