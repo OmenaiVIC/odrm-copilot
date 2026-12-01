@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import math
 import re
+import threading
 import uuid
 from collections.abc import Iterator
 from datetime import UTC, datetime
@@ -48,6 +49,16 @@ class StubModel:
 
     def predict(self, frame: Any) -> np.ndarray:
         return np.array([self.value])
+
+
+class RecordingAnchorService:
+    def __init__(self) -> None:
+        self.report_ids: list[str] = []
+        self.called = threading.Event()
+
+    async def anchor_report_async(self, report_id: str) -> None:
+        self.report_ids.append(report_id)
+        self.called.set()
 
 
 def report_payload() -> dict[str, Any]:
@@ -104,6 +115,45 @@ def test_report_endpoint_returns_pdf_with_compliance_headers(report_client: Test
     parsed = datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
     assert parsed.tzinfo is UTC
     assert parsed.microsecond == 0
+
+
+def test_report_schedules_anchor_after_persistence(
+    report_app: Any,
+    auth_headers: dict[str, str],
+) -> None:
+    anchor_service = RecordingAnchorService()
+    report_app.state.anchor_service = anchor_service
+
+    with TestClient(report_app, headers=auth_headers) as client:
+        response = client.post("/api/v1/report", json=report_payload())
+        assert response.status_code == 200
+        assert response.headers["x-report-persisted"] == "true"
+        assert response.headers["x-report-anchoring"] == "pending"
+        assert anchor_service.called.wait(timeout=5)
+
+    assert anchor_service.report_ids == [response.headers["x-report-id"]]
+
+
+def test_report_does_not_schedule_anchor_when_persistence_fails(
+    report_app: Any,
+    auth_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    anchor_service = RecordingAnchorService()
+    report_app.state.anchor_service = anchor_service
+
+    def explode(*args: Any, **kwargs: Any) -> None:
+        raise RuntimeError("database unavailable")
+
+    monkeypatch.setattr(report_app.state.report_service, "persist", explode)
+
+    with TestClient(report_app, headers=auth_headers) as client:
+        response = client.post("/api/v1/report", json=report_payload())
+
+    assert response.status_code == 200
+    assert response.headers["x-report-persisted"] == "false"
+    assert not anchor_service.called.is_set()
+    assert anchor_service.report_ids == []
 
 
 def test_report_numbers_and_digest_match_tea(report_client: TestClient) -> None:

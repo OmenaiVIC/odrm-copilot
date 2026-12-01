@@ -22,8 +22,9 @@ appended to an automatically rolled batch, and committed to a SHA-256 Merkle tre
 root is stored off-chain with `anchor_status='pending'`. A verification endpoint returns
 the sibling proof path for any recorded screening hash and confirms it against the root of
 the batch that actually owns that leaf. D2 deliberately stops before Stellar: the Merkle
-convention defined here is the byte-exact contract that D5's Soroban `store_root` and
-`verify_hash` must reproduce.
+convention defined here is the byte-exact contract that D5 reproduces. The deployed D5
+contract currently anchors single-leaf commitments via `register_evidence`, storing
+`SHA256(0x00 || evidence_hash)`; batch-root proofs remain a future extension.
 
 ---
 
@@ -316,7 +317,7 @@ Behavior:
 `leaf_count: int` alongside the five required fields. A flat `proof_path` of sibling
 hashes is not independently verifiable without the leaf position and batch width. If the
 CTO requires strict five-field parity, the server-side `verified` flag remains
-authoritative and the two additive fields are dropped; the D5 `verify_hash` signature
+authoritative and the two additive fields are dropped; a future batch-root verifier on D5
 will then need its own direction encoding.
 
 ### 6.6 `/tea` and `/report` hooks

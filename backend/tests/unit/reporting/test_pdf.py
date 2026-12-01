@@ -40,6 +40,7 @@ ASSUMPTIONS: dict[str, Any] = {
 }
 
 REPORT_ID = "11111111-1111-4111-8111-111111111111"
+ANCHOR_TX = "ab" * 32
 GENERATED_AT = datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)
 
 
@@ -134,6 +135,30 @@ def test_pdf_preserves_legal_limitations() -> None:
     assert "Not a Bankable Audit" in text
     assert "Not a Verified Carbon Credit" in text
     assert "Not a Blockchain Proof" in text
+    assert "Verified on Stellar" not in text
+
+
+def test_pdf_shows_stellar_expert_link_when_anchor_tx_is_present() -> None:
+    text = extract_text(render_pdf(make_report(), anchor_tx=ANCHOR_TX))
+
+    assert "Verified on Stellar" in text
+    assert (
+        f"https://stellar.expert/explorer/testnet/tx/{ANCHOR_TX}" in text
+    )
+
+
+def test_pdf_updates_blockchain_disclaimer_when_anchor_tx_is_present() -> None:
+    text = extract_text(render_pdf(make_report(), anchor_tx=ANCHOR_TX))
+
+    assert (
+        "This document includes a cryptographic fingerprint anchored to the "
+        "Stellar blockchain."
+    ) in text
+    assert "While this provides tamper-evidence" in text
+    assert (
+        "not a substitute for an independent bankable audit or verified "
+        "carbon credit"
+    ) in text
 
 
 def test_pdf_renders_negative_cash_flow_warning_and_unavailable_payback() -> None:

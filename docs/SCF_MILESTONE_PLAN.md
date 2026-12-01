@@ -16,8 +16,9 @@ Valoris gives methane-to-syngas project developers a fast techno-economic
 screening tool and a tamper-evident ESG evidence trail. Every screening is
 hashed, batched into a Merkle tree, and made independently verifiable. Carbon
 credits are issued as Stellar Assets through the Stellar Asset Contract (SAC).
-A minimal Soroban Evidence Registry anchors batch roots so regulators, auditors,
-and buyers can verify inclusion without trusting the operator's database.
+A minimal Soroban Evidence Registry anchors single-leaf evidence commitments so
+regulators, auditors, and buyers can verify that a screening hash existed without
+trusting the operator's database.
 
 SCF funding covers production hardening, Testnet anchoring, an independent audit,
 Mainnet deployment, and adoption work with permit holders. The core off-chain
@@ -56,7 +57,7 @@ credit buyers, and regulators evaluating methane-abatement claims.
 
 In scope:
 
-1. Testnet and Mainnet anchoring of batch roots.
+1. Testnet and Mainnet anchoring of single-leaf evidence commitments.
 2. Evidence Registry hardening and independent audit.
 3. Production key management and operational runbooks.
 4. Provenance workbook adoption with permit holders.
@@ -81,8 +82,8 @@ according to the program's conversion rules.
 - Allocation: 25% (US$37,500).
 - Deliverables:
   - D2 evidence chain running in the awarded repository.
-  - D5 registry deployed to Testnet with `store_root` and `verify_hash`.
-  - Anchor worker publishing at least one real batch root.
+  - D5 registry deployed to Testnet with single-leaf commitments via `register_evidence`.
+  - Anchor worker publishing at least one real single-leaf evidence commitment.
   - Cryptographic provenance workbook and export script validated against stored evidence.
 - Acceptance:
   - A stored screening verifies off-chain and on-chain with the same result.
@@ -125,12 +126,12 @@ according to the program's conversion rules.
 - Allocation: 20% (US$30,000).
 - Deliverables:
   - Evidence Registry deployed to Mainnet.
-  - First 10 real batch roots anchored.
-  - End-to-end Excel-to-chain verification for at least one batch.
+  - First 10 real evidence commitments anchored.
+  - End-to-end Excel-to-chain verification for at least one report.
   - Onboarding materials and office hours for permit holders.
 - Acceptance:
-  - 10 Mainnet batches are publicly verifiable.
-  - A third party verifies a proof without access to the internal database.
+  - 10 Mainnet commitments are publicly verifiable.
+  - A third party verifies a commitment without access to the internal database.
   - Three or more permit holders have used the workbook.
   - Incident and rollback procedures are exercised once.
 - Evidence: Mainnet contract ID, 10 transaction hashes, verification log,

@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import textwrap
 from typing import Any
+from urllib.parse import quote
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
@@ -39,6 +40,8 @@ _WARNING_BG = colors.HexColor("#fff7ed")
 _WARNING_BORDER = colors.HexColor("#f97316")
 _DISCLAIMER_BG = colors.HexColor("#fef2f2")
 _DISCLAIMER_BORDER = colors.HexColor("#b91c1c")
+_ANCHOR_BG = colors.HexColor("#ecfdf5")
+_ANCHOR_BORDER = colors.HexColor("#059669")
 
 
 def _styles() -> dict[str, ParagraphStyle]:
@@ -154,6 +157,14 @@ def _styles() -> dict[str, ParagraphStyle]:
             leading=11.5,
             spaceAfter=3,
         ),
+        "anchor_badge": ParagraphStyle(
+            "anchor_badge",
+            parent=base,
+            fontName="Helvetica-Bold",
+            fontSize=8.5,
+            leading=11,
+            textColor=_ANCHOR_BORDER,
+        ),
         "appendix_code": ParagraphStyle(
             "appendix_code",
             parent=base,
@@ -240,8 +251,24 @@ def _warning_section(report: ReportData, styles: dict[str, ParagraphStyle]) -> l
     return story
 
 
-def _disclaimer(styles: dict[str, ParagraphStyle]) -> list[Any]:
+def _disclaimer(
+    styles: dict[str, ParagraphStyle],
+    anchor_tx: str | None,
+) -> list[Any]:
     story = _section("Important Notice", styles)
+    if anchor_tx:
+        blockchain_notice = (
+            "3. <b>Not a Substitute for an Independent Audit:</b> This document "
+            "includes a cryptographic fingerprint anchored to the Stellar "
+            "blockchain. While this provides tamper-evidence, it is not a "
+            "substitute for an independent bankable audit or verified carbon "
+            "credit."
+        )
+    else:
+        blockchain_notice = (
+            "3. <b>Not a Blockchain Proof:</b> This is a digital fingerprint of "
+            "this specific document, not a blockchain-anchored smart contract."
+        )
     body: list[list[Any]] = [
         [
             Paragraph(
@@ -276,8 +303,7 @@ def _disclaimer(styles: dict[str, ParagraphStyle]) -> list[Any]:
         ],
         [
             Paragraph(
-                "3. <b>Not a Blockchain Proof:</b> This is a digital fingerprint of this "
-                "specific document, not a blockchain-anchored smart contract.",
+                blockchain_notice,
                 styles["disclaimer_body"],
             )
         ],
@@ -299,7 +325,48 @@ def _disclaimer(styles: dict[str, ParagraphStyle]) -> list[Any]:
     return story
 
 
-def _build_story(report: ReportData, styles: dict[str, ParagraphStyle]) -> list[Any]:
+def _anchor_status(
+    anchor_tx: str,
+    styles: dict[str, ParagraphStyle],
+) -> list[Any]:
+    url = (
+        "https://stellar.expert/explorer/testnet/tx/"
+        f"{quote(anchor_tx, safe='')}"
+    )
+    badge = Table(
+        [
+            [Paragraph("Verified on Stellar", styles["anchor_badge"])],
+            [
+                Paragraph(
+                    f'<link href="{url}" color="#1d4ed8">{url}</link>',
+                    styles["code"],
+                )
+            ],
+        ],
+        colWidths=[_CONTENT_WIDTH],
+        hAlign="LEFT",
+    )
+    badge.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), _ANCHOR_BG),
+                ("BOX", (0, 0), (-1, -1), 0.75, _ANCHOR_BORDER),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
+    return [Spacer(1, 4), badge]
+
+
+def _build_story(
+    report: ReportData,
+    styles: dict[str, ParagraphStyle],
+    anchor_tx: str | None = None,
+) -> list[Any]:
     conditions = report.request.conditions
     assumptions = report.request.assumptions
     financials = report.response.financials
@@ -334,14 +401,21 @@ def _build_story(report: ReportData, styles: dict[str, ParagraphStyle]) -> list[
         ],
     ]
     story.append(_table(metadata_rows, [_CONTENT_WIDTH * 0.28, _CONTENT_WIDTH * 0.72]))
-    story.append(
-        Paragraph(
+    if anchor_tx:
+        integrity_note = (
+            "SHA-256 integrity digest of the canonical audit payload. It is "
+            "anchored to the Stellar blockchain in the verification section below, "
+            "but it is not a proof of carbon-credit ownership."
+        )
+    else:
+        integrity_note = (
             "SHA-256 integrity digest of the canonical audit payload. This is a "
             "tamper-evident checksum of the underlying data, not a digital signature, "
-            "blockchain anchor, or proof of carbon-credit ownership.",
-            styles["small"],
+            "blockchain anchor, or proof of carbon-credit ownership."
         )
-    )
+    story.append(Paragraph(integrity_note, styles["small"]))
+    if anchor_tx:
+        story.extend(_anchor_status(anchor_tx, styles))
 
     payback = _break_even(financials.payback_years)
     story.extend(_section("Executive Summary", styles))
@@ -530,7 +604,7 @@ def _build_story(report: ReportData, styles: dict[str, ParagraphStyle]) -> list[
         )
     )
 
-    story.extend(_disclaimer(styles))
+    story.extend(_disclaimer(styles, anchor_tx))
 
     story.append(PageBreak())
     story.extend(_section("Integrity Appendix", styles))
@@ -608,7 +682,7 @@ def _decorate_page(canvas: Any, doc: Any, report_id: str) -> None:
     canvas.restoreState()
 
 
-def render_pdf(report: ReportData) -> bytes:
+def render_pdf(report: ReportData, anchor_tx: str | None = None) -> bytes:
     buffer = io.BytesIO()
     styles = _styles()
     doc = SimpleDocTemplate(
@@ -624,7 +698,7 @@ def render_pdf(report: ReportData) -> bytes:
         creator="ODRM-Copilot",
     )
     doc.build(
-        _build_story(report, styles),
+        _build_story(report, styles, anchor_tx),
         onFirstPage=lambda canvas, doc: _decorate_page(canvas, doc, report.report_id),
         onLaterPages=lambda canvas, doc: _decorate_page(canvas, doc, report.report_id),
     )

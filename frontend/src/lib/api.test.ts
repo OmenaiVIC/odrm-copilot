@@ -6,6 +6,9 @@ import {
   postDemoLogin,
   postTea,
   downloadReport,
+  getPublicReport,
+  getPublicReportPdfUrl,
+  getPublicReportWorkbookUrl,
   ApiError,
 } from './api';
 
@@ -217,5 +220,51 @@ describe('API Client', () => {
       expect.objectContaining({ method: 'GET', credentials: 'include' })
     );
     expect(result).toEqual(mockResponse);
+  });
+
+  it('getPublicReport reads the public report endpoint', async () => {
+    const mockResponse = { report_id: 'report-1', anchor_status: 'anchored' };
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => mockResponse,
+    } as Response);
+
+    const result = await getPublicReport('report-1');
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/report/report-1'),
+      expect.objectContaining({
+        method: 'GET',
+        credentials: 'include',
+        cache: 'no-store',
+      })
+    );
+    expect(result).toEqual(mockResponse);
+  });
+
+  it('getPublicReport throws ApiError with the report-not-found detail', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: false,
+      status: 404,
+      statusText: 'Not Found',
+      json: async () => ({
+        code: 'REPORT_NOT_FOUND',
+        message: 'Report not found.',
+      }),
+    } as Response);
+
+    await expect(getPublicReport('missing')).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 404,
+      detail: { code: 'REPORT_NOT_FOUND', message: 'Report not found.' },
+    });
+  });
+
+  it('builds encoded public report artifact URLs', () => {
+    expect(getPublicReportPdfUrl('report/1')).toContain('/report/report%2F1/pdf');
+    expect(getPublicReportWorkbookUrl('report/1')).toContain(
+      '/report/report%2F1/workbook'
+    );
   });
 });

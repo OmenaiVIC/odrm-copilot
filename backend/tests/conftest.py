@@ -98,8 +98,9 @@ def test_settings(tmp_path_factory: pytest.TempPathFactory) -> Settings:
 
 @pytest.fixture(scope="session", autouse=True)
 def create_test_database_schema(test_settings: Settings) -> Iterator[None]:
-    import odrm.evidence.models  # noqa: F401
-
+    import odrm.evidence.models
+    import odrm.reporting.models  # noqa: F401
+    
     engine = create_db_engine(test_settings.database_url)
     Base.metadata.create_all(engine)
     try:

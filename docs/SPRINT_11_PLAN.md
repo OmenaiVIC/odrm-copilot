@@ -11,7 +11,7 @@
 > **Planning gate:** This file is the Sprint 11 plan. No implementation code, test code, or file creation beyond this plan until the CTO approves with the exact phrase above.
 
 > **Architecture decisions (2026-11-24):**
-> - **SAC-first:** Carbon credits are issued as Stellar Assets (classic `G...` issuer assets) using the native Stellar Asset Contract (SAC) for compliance. The Soroban contract is a **minimal Evidence Registry** (`store_root`, `verify_hash` only). No custom token logic.
+> - **SAC-first:** Carbon credits are issued as Stellar Assets (classic `G...` issuer assets) using the native Stellar Asset Contract (SAC) for compliance. The Soroban contract is a **minimal Evidence Registry** (`register_evidence` only, single-leaf commitments). No custom token logic.
 > - **Excel instead of Power BI:** Power BI Desktop is free but the Service tier requires ~$10/user/month for sharing with regulators. Excel delivers the same promise with zero licensing cost and zero friction.
 > - **Regulator-agnostic:** All whitelist and detection claims remain hedged. NOGIET-style is one example among many.
 
@@ -32,8 +32,8 @@ Sprint 11 does not deploy to Mainnet, does not build a full RWA marketplace, and
 1. **Merkle-tree hash chain for every screening.** Every `/api/v1/tea` and `/api/v1/report` call produces a cryptographic hash chain: individual screening hash -> batch root -> daily root. Stored in a new `screening_evidence` table.
 2. **Verification endpoint.** `GET /api/v1/evidence/verify/{hash}` returns the Merkle proof path and validates against the root.
 3. **Stellar Integration Design Document.** `docs/STELLAR_INTEGRATION.md` describing:
-   - Contract interface: `store_root(batch_id, merkle_root)` and `verify_hash(batch_id, leaf_hash, proof) -> bool` — registry only, no token logic.
-   - Data model: `batch_roots` map, no balances.
+   - Contract interface as deployed: `register_evidence(detection_id, evidence_hash)` storing `SHA256(0x00 || evidence_hash)` — single-leaf commitments only, registry only, no token logic.
+   - Data model: `DataKey::Evidence(String) -> EvidenceRecord`, no balances.
    - **SAC integration:** Valoris acts as the asset issuer. Credits are issued via the Stellar Asset Contract's `mint`/`transfer` calls, gated by the registry's verification. Native Stellar compliance features (freeze, clawback, authorization flags) are used for regulatory control.
    - Migration path: off-chain hash chain (D2) -> testnet anchor (D5) -> mainnet anchor (post-SCF).
    - Audit readiness: what SCF Audit Bank will review (registry contract only, not the SAC).
@@ -61,7 +61,7 @@ Sprint 11 does not deploy to Mainnet, does not build a full RWA marketplace, and
 
 ### D5 — Soroban Evidence Registry Prototype
 
-12. **Minimal Soroban contract.** `contracts/valoris-evidence/` — Rust contract with two functions only: `store_root`, `verify_hash`. Deployed to Testnet. Ready for SCF Audit Bank review.
+12. **Minimal Soroban contract.** `contracts/valoris-evidence/` — Rust contract with one write entry point, `register_evidence`, plus read-only `verify_evidence` and `leaf_commitment`; deployed to Testnet. Current D5 scope is single-leaf commitments, not batch-root proofs. Ready for SCF Audit Bank review.
 
 ---
 
@@ -77,7 +77,7 @@ Sprint 11 does not deploy to Mainnet, does not build a full RWA marketplace, and
 | AC-6 | `scripts/export_evidence_for_excel.py` runs cleanly and produces a CSV the workbook consumes. | `test_evidence_export_script` |
 | AC-7 | `v1.0-benchmark` GitHub release exists with dataset, validator, model, training script, and reproduction guide. | Manual check; CTO review |
 | AC-8 | Dashboard shows detection hotspots from `MockNogietAdapter`; clicking a hotspot pre-fills the screening form coordinates. | `test_detection_panel_renders_hotspots` |
-| AC-9 | Soroban contract builds with `stellar contract build`, deploys to Testnet, stores a Merkle root, and verifies a hash. | Manual deploy; Testnet explorer |
+| AC-9 | Soroban contract builds, deploys to Testnet, stores a single-leaf evidence commitment via `register_evidence`, and verifies it via `verify_evidence`. | Manual deploy; Testnet explorer |
 | AC-10 | Full backend suite passes; frontend typecheck, lint, build pass; `ruff` and `mypy` clean. | Standard quality gates |
 
 ---
@@ -159,16 +159,17 @@ Sprint 11 does not deploy to Mainnet, does not build a full RWA marketplace, and
 
 **Proof generation:** sibling path from leaf to root. Verification recomputes root from hash + proof and compares to stored `merkle_root`.
 
-**Soroban anchor (D5):** background job reads `evidence_batches` where `anchor_status='pending'`, calls `store_root(batch_id, merkle_root)`, updates `anchor_status='anchored_on_soroban'`.
+**Soroban anchor (D5):** the deployed contract anchors single-leaf commitments via `register_evidence(detection_id, evidence_hash)`. A batch-root anchor job remains planned; it must not be described as deployed.
 
 ### 6.2 Stellar Integration Design (SAC-first)
 
 `STELLAR_INTEGRATION.md` covers:
 
-1. **Contract interface:**
-   `fn store_root(env: Env, batch_id: Symbol, merkle_root: BytesN<32>) -> Result<(), Error>;`
-   `fn verify_hash(env: Env, batch_id: Symbol, leaf_hash: BytesN<32>, proof: Vec<BytesN<32>>) -> Result<bool, Error>;`
-2. **Data model:** `batch_roots: Map<Symbol, BytesN<32>>`. No balances, no transfers.
+1. **Contract interface as deployed:**
+   `fn register_evidence(env: Env, detection_id: String, evidence_hash: Bytes) -> Result<(), Error>;`
+   `fn verify_evidence(env: Env, detection_id: String, expected_hash: Bytes) -> bool;`
+   The contract stores `SHA256(0x00 || evidence_hash)` for single-leaf commitments.
+2. **Data model:** `DataKey::Evidence(String) -> EvidenceRecord`. No balances, no transfers.
 3. **SAC integration:** Valoris issues a Stellar Asset (classic `G...` issuer asset) for the carbon credit token. Native controls (freeze, clawback, authorization) handle compliance. Credit issuance happens via the SAC's `mint` function, gated by registry verification.
 4. **Migration path:** off-chain hash chain (D2) -> testnet anchor (D5) -> mainnet anchor (post-SCF).
 5. **Audit readiness:** the Soroban contract is ~50 lines of Rust, no external calls, no reentrancy surface. The SAC is protocol-audited. Total audit surface is minimal — highly favorable for SCF Audit Bank review.

@@ -11,6 +11,7 @@ from odrm.api.chat import router as chat_router
 from odrm.api.demo import router as demo_router
 from odrm.api.detection import router as detection_router
 from odrm.api.evidence import router as evidence_router
+from odrm.api.public_report import router as public_report_router
 from odrm.api.report import EXPOSED_HEADERS
 from odrm.api.report import router as report_router
 from odrm.api.routes import market_router
@@ -26,6 +27,8 @@ from odrm.core.rate_limit import DemoRateLimiter
 from odrm.db import create_session_factory
 from odrm.detection.base import DetectionSource
 from odrm.detection.mock_nogiet import MockNogietAdapter
+from odrm.evidence.anchor import SorobanAnchorClient
+from odrm.evidence.anchor_service import AnchorService
 from odrm.evidence.repository import (
     EvidenceRepository,
     SqlAlchemyEvidenceRepository,
@@ -33,6 +36,11 @@ from odrm.evidence.repository import (
 from odrm.evidence.service import EvidenceService, merkle_root
 from odrm.ml.features import TARGETS
 from odrm.ml.registry import ModelNotFoundError, load_model
+from odrm.reporting.repository import (
+    ReportRepository,
+    SqlAlchemyReportRepository,
+)
+from odrm.reporting.service import ReportService
 from odrm.services.market_data import MarketDataService, MockMarketPriceProvider
 from odrm.whitelist.repository import (
     SqlAlchemyWhitelistRepository,
@@ -50,6 +58,7 @@ def create_app(
     user_repository: UserRepository | None = None,
     whitelist_repository: WhitelistRepository | None = None,
     evidence_repository: EvidenceRepository | None = None,
+    report_repository: ReportRepository | None = None,
     detection_source: DetectionSource | None = None,
 ) -> FastAPI:
     if settings is None:
@@ -60,6 +69,10 @@ def create_app(
     app.state.demo_rate_limiter = DemoRateLimiter(
         limit=settings.demo_rate_limit_per_minute,
         window_seconds=settings.demo_rate_limit_window_seconds,
+    )
+    app.state.public_report_rate_limiter = DemoRateLimiter(
+        limit=settings.public_report_rate_limit_per_minute,
+        window_seconds=settings.public_report_rate_limit_window_seconds,
     )
     
     session_factory = create_session_factory(settings.database_url)
@@ -79,6 +92,20 @@ def create_app(
     )
     app.state.evidence_repository = evidence_store
     app.state.evidence_service = EvidenceService(evidence_store)
+
+    report_store: ReportRepository = (
+        report_repository or SqlAlchemyReportRepository(session_factory)
+    )
+    app.state.report_repository = report_store
+    app.state.report_service = ReportService(report_store)
+    app.state.soroban_anchor_client = SorobanAnchorClient()
+    app.state.anchor_tasks = set()
+    app.state.anchor_service = AnchorService(
+        report_store,
+        app.state.soroban_anchor_client,
+        enabled=settings.soroban_anchor_enabled,
+    )
+
     app.state.detection_source = detection_source or MockNogietAdapter()
 
     token_service = TokenService(settings)
@@ -134,6 +161,7 @@ def create_app(
     app.include_router(market_router, prefix="/api/v1", tags=["market"])
     app.include_router(chat_router, prefix="/api/v1", tags=["chat"])
     app.include_router(report_router, prefix="/api/v1", tags=["report"])
+    app.include_router(public_report_router, prefix="/api/v1")
     app.include_router(evidence_router, prefix="/api/v1", tags=["evidence"])
     app.include_router(detection_router, prefix="/api/v1", tags=["detection"])
 

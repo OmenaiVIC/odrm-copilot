@@ -2,15 +2,16 @@
 
 | | |
 |---|---|
-| Status | Design complete (D2); implementation deferred to D5 |
+| Status | D2 design complete; D5 single-leaf registry deployed to Testnet; batch-root proofs planned |
 | Date | 2026-11-24 |
 | Scope | Off-chain Merkle evidence contract, minimal Soroban registry, SAC-first asset model, migration path |
 | Depends on | D2 `screening_evidence` / `evidence_batches` schema and hashing convention |
-| Not in scope | Contract deployment, anchor job, asset issuance, mainnet operations |
+| Not in scope (current D5) | Batch-root anchor job, asset issuance, mainnet operations |
 
 This document is the byte-exact contract between the D2 off-chain evidence chain and the
-D5 on-chain Evidence Registry. D2 makes no Stellar calls. D5 must implement this document
-without redefining the Merkle convention.
+D5 on-chain Evidence Registry. D2 makes no Stellar calls. The deployed D5 contract
+implements the leaf convention for single-leaf commitments; batch-root proofs remain a
+future extension and must not be described as deployed.
 
 ---
 
@@ -119,86 +120,82 @@ sibling list cannot be folded without the leaf position and the level widths.
 
 ### 3.1 Contract interface
 
-Planned location: `contracts/valoris-evidence/` (Rust, Soroban).
+Deployed location: `contracts/valoris-evidence/` (Rust, Soroban), Testnet contract
+`CB52AQCSUYGUUN7J467WVNXRAQ7ENQZXWZ56IPPZLND4CCC3MF4IJ3QB`.
 
 ```rust
-fn store_root(
+fn register_evidence(
     env: Env,
-    batch_id: Symbol,
-    merkle_root: BytesN<32>,
+    detection_id: String,
+    evidence_hash: Bytes,
 ) -> Result<(), Error>;
 
-fn verify_hash(
+fn verify_evidence(
     env: Env,
-    batch_id: Symbol,
-    leaf_hash: BytesN<32>,
-    proof: Vec<BytesN<32>>,
-) -> Result<bool, Error>;
+    detection_id: String,
+    expected_hash: Bytes,
+) -> bool;
+
+fn leaf_commitment(env: Env, evidence_hash: Bytes) -> Result<BytesN<32>, Error>;
 ```
 
-`leaf_hash` is the 32-byte `screening_hash`, not the prefixed leaf node.
+`evidence_hash` is the raw 32-byte `screening_hash`, not the prefixed leaf node. The
+contract stores `SHA256(0x00 || evidence_hash)` as the single-leaf commitment. It does not
+store or verify batch Merkle roots; batch-root proofs are a future extension.
 
 ### 3.2 Data model
 
 ```rust
-batch_roots: Map<Symbol, BytesN<32>>
+DataKey::Admin -> Address
+DataKey::Evidence(String) -> EvidenceRecord { commitment, registered_at, registered_ledger }
 ```
 
-No balances, no transfers, no allowances, no custom token state. A batch root is written
-once and is immutable. `verify_hash` is a view-style computation over the stored root.
+No balances, no transfers, no allowances, no custom token state. A detection_id
+commitment is written once and is immutable; re-registering the same detection_id returns
+`AlreadyRegistered`.
 
-### 3.3 Proof direction
+### 3.3 Single-leaf commitment
 
-The two-function interface above does not carry `leaf_index` or `leaf_count`, so a proof
-vector alone does not encode whether each sibling is left or right, nor how many
-promotions occurred. D5 must resolve this before deployment. Acceptable options:
+The deployed contract anchors one screening hash per detection_id:
 
-1. **Add position arguments (recommended).** Extend `verify_hash` with
-   `leaf_index: u32` and `leaf_count: u32`. This mirrors the D2 API response and keeps
-   the proof vector unencoded.
-2. **Encode direction in the proof.** Each entry carries a direction bit, or a separate
-   direction bitmap is passed. This keeps the argument count but complicates independent
-   verifiers.
-3. **Store per-batch metadata.** Store leaf count on chain and still pass direction or
-   index. Leaf count alone is not sufficient.
+- `detection_id` is the report UUID string (at most 64 bytes).
+- `evidence_hash` is the raw 32-byte screening hash.
+- The on-chain commitment is `SHA256(0x00 || evidence_hash)`, byte-identical to a
+  single-leaf D2 Merkle root.
+- `verify_evidence` recomputes the commitment and compares it to the stored value.
 
-D2 returns `leaf_index` and `leaf_count` precisely so option 1 is available. The chosen
-encoding must be documented here before D5 implementation and must not change the D2
-hash/tree convention.
+Batch-root proofs over multiple leaves are not part of the deployed ABI. Adding them
+requires a new contract interface and must not change the D2 hash/tree convention.
 
-### 3.4 Batch identifier mapping
+### 3.4 Detection identifier mapping
 
-D2 batch IDs are UUID strings. Soroban `Symbol` is restricted to a short alphanumeric
-character set and does not accept hyphens. D5 must pick one mapping and document it:
-
-- a Symbol-safe encoding of the UUID (for example, hyphens removed), or
-- a change to `BytesN<16>` or `String` in the contract interface.
-
-Collisions and reversibility must be addressed. The off-chain `batch_id` remains the
-system of record; the chain key is a derived identifier.
+Report UUIDs are 36-character strings and fit the contract's `String` detection_id
+directly; no Symbol-safe encoding is required. The off-chain `report_id` is the system of
+record and is passed unchanged as `detection_id`. The contract caps the identifier at 64
+bytes.
 
 ### 3.5 Anchor job
 
-The D5 anchor job runs outside the request path:
+The D5 anchor service runs outside the request path:
 
-1. Select `evidence_batches` where `anchor_status = 'pending'`, oldest first.
-2. Call `store_root(batch_id, merkle_root)` from the authorized relayer account.
-3. On success, set `anchor_status = 'anchored_on_soroban'` and persist the transaction
-   hash. Do not clear the root.
-4. A separate verification pass reads the stored root and, when it matches, sets
-   `anchor_status = 'verified'`.
-5. On failure, leave the batch `pending`, retry with exponential backoff, and alert after
-   the retry budget. Anchoring is idempotent: re-submitting the same root for the same
-   batch must succeed without changing state or creating a second commitment.
+1. Select a persisted `reports` row that is `pending` and not yet anchored.
+2. Call `register_evidence(report_id, screening_hash)` from the authorized
+   `odrm-d5-deployer` identity.
+3. On success, set `reports.anchor_status = 'anchored'` and persist the transaction hash.
+4. On failure, set `reports.anchor_status = 'failed'` (or leave `pending`) and retry
+   with exponential backoff; alert after the retry budget.
+5. Anchoring is append-only on chain: re-submitting an existing detection_id returns
+   `AlreadyRegistered`, so the retry path must treat that as terminal and reconcile
+   against the existing commitment.
 
-The job must never mark a batch anchored before the transaction is confirmed.
+The job must never mark a report anchored before the transaction is confirmed.
 
 ### 3.6 Authorization and key management
 
-`store_root` is restricted to a dedicated relayer account. The relayer key is held in a
-secret manager, not in the repository or application image. The issuer account for the
-SAC is separate from the relayer. Key rotation requires a contract authorization update
-and is treated as an operational event with an audit record.
+`register_evidence` is restricted to the contract admin. The Testnet deployment uses the
+dedicated `odrm-d5-deployer` identity; its key is held outside the repository and
+application image. The issuer account for the SAC is separate from the anchor identity.
+Key rotation is an operational event with an audit record.
 
 ---
 
@@ -238,12 +235,12 @@ anchoring is a rehearsal, not a production commitment.
 
 ## 6. Security and audit readiness
 
-- The registry is deliberately small: one map, two entry points, no external calls, no
+- The registry is deliberately small: one map, three entry points, no external calls, no
   reentrancy surface, no value custody.
-- `store_root` rejects a second, different root for an existing batch. Replaying the same
-  root is a no-op success.
-- `verify_hash` bounds proof length, validates hash sizes, and rejects malformed input
-  without panicking.
+- `register_evidence` rejects a second commitment for an existing detection_id with
+  `AlreadyRegistered`; the off-chain retry path treats that as terminal.
+- `verify_evidence` validates hash sizes and returns `false` for malformed or unknown
+  input without panicking.
 - The contract emits an event for every accepted root so off-chain reconciliation does
   not depend on RPC log scraping alone.
 - Off-chain, evidence writes are fail-open and logged; verification reads are fail-closed.
@@ -256,14 +253,12 @@ anchoring is a rehearsal, not a production commitment.
 
 These are recorded rather than silently deferred:
 
-1. Proof direction encoding (section 3.3). Recommended: add `leaf_index` and
-   `leaf_count` to `verify_hash`.
-2. Batch identifier type and UUID mapping (section 3.4).
-3. Whether the contract is upgradeable or immutable with redeploy-and-reanchor.
-4. Event schema and indexer/RPC provider for reconciliation.
-5. Testnet contract ID, relayer account, and deployment runbook.
-6. Mainnet timing and whether the first production batches are anchored before or after
-   the first external audit cycle.
+1. Batch-root proof interface and encoding (future extension; not deployed).
+2. Whether the contract is upgradeable or immutable with redeploy-and-reanchor.
+3. Event schema and indexer/RPC provider for reconciliation.
+4. Mainnet contract ID, anchor identity, and deployment runbook.
+5. Mainnet timing and whether the first production commitments are anchored before or
+   after the first external audit cycle.
 
 Any change to the hashing or tree convention is a breaking change and requires a new
 version of this document before D5 code is written.

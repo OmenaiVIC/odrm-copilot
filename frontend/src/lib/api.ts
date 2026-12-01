@@ -7,9 +7,10 @@ import type {
   ChatMessage,
   DemoScreening,
   Hotspot,
-  WhitelistApplication,        
-  WhitelistApplicationList,    
-  WhitelistStatus,             
+  PublicReport,
+  WhitelistApplication,
+  WhitelistApplicationList,
+  WhitelistStatus,
 } from "./types";
 
 const API_BASE_URL =
@@ -54,11 +55,15 @@ export interface ChatResponse {
   request_id: string;
 }
 
+function apiUrl(path: string): string {
+  return `${API_BASE_URL.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
+}
+
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const url = `${API_BASE_URL.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
+  const url = apiUrl(path);
   const response = await fetch(url, {
     ...init,
     cache: "no-store",
@@ -127,7 +132,7 @@ export async function postChat(messages: ChatMessage[]): Promise<ChatResponse> {
 export async function downloadReport(
   request: TeaRequest,
 ): Promise<ReportDownload> {
-  const url = `${API_BASE_URL.replace(/\/$/, "")}/report`;
+  const url = apiUrl("/report");
   const response = await fetch(url, {
     method: "POST",
     cache: "no-store",
@@ -167,6 +172,21 @@ export async function downloadReport(
     sha256: response.headers.get("x-report-sha256"),
     generatedAt: response.headers.get("x-report-generated-at"),
   };
+}
+
+export async function getPublicReport(reportId: string): Promise<PublicReport> {
+  return apiFetch<PublicReport>(
+    `/report/${encodeURIComponent(reportId)}`,
+    { method: "GET" },
+  );
+}
+
+export function getPublicReportPdfUrl(reportId: string): string {
+  return apiUrl(`/report/${encodeURIComponent(reportId)}/pdf`);
+}
+
+export function getPublicReportWorkbookUrl(reportId: string): string {
+  return apiUrl(`/report/${encodeURIComponent(reportId)}/workbook`);
 }
 
 export async function postLogin(

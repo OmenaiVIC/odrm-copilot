@@ -68,6 +68,22 @@ export interface TeaResponse {
   warnings: string[];
 }
 
+export type PublicReportAnchorStatus = 'pending' | 'anchored' | 'failed';
+
+export interface PublicReport {
+  report_id: string;
+  generated_at: string;
+  schema_version: 'esg-report/v1';
+  sha256: string;
+  screening_hash: string;
+  merkle_root: string;
+  anchor_status: PublicReportAnchorStatus;
+  anchor_tx: string | null;
+  canonical_payload: string;
+  request: TeaRequest;
+  response: TeaResponse;
+}
+
 export interface DemoScreening {
   id: string;
   label: string;
