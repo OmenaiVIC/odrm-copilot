@@ -29,12 +29,12 @@ const DEFAULT_CONDITIONS: ConditionsState = {
 };
 
 const DEFAULT_FINANCIALS: FinancialState = {
-  ch4_feed_kmol_per_h: '100',
+  ch4_feed_kmol_per_h: '57.19',
   natural_gas_price_usd_per_mmbtu: '3.25',
   syngas_price_usd_per_kmol: '4.10',
   carbon_credit_price_usd_per_tonne_co2e: '28.50',
   co2_utilization_fraction: '0.40',
-  capex_usd: '5000000',
+  capex_usd: '5500000',
   opex_pct_of_capex_per_year: '5.0',
   operating_hours_per_day: '24.0',
   operating_days_per_year: '330.0',
@@ -134,10 +134,11 @@ export function Dashboard() {
   const handleUseConservativeBaseline = () => {
     setFinancials((prev) => ({
       ...prev,
+      ch4_feed_kmol_per_h: '73.825',
       natural_gas_price_usd_per_mmbtu: '3.25',
       syngas_price_usd_per_kmol: '2.80',
       carbon_credit_price_usd_per_tonne_co2e: '28.50',
-      capex_usd: '8000000',
+      capex_usd: '6500000',
       opex_pct_of_capex_per_year: '7.5',
     }));
     setErrors({});
@@ -262,7 +263,7 @@ export function Dashboard() {
               <button
                 type="button"
                 onClick={handleUseConservativeBaseline}
-                title="Applies $8M upfront investment, 7.5% operating costs, and $2.80 clean fuel output pricing at default conditions."
+                title="Applies conservative assumptions: 73.83 kmol/h feed, $6.5M investment, 7.5% operating costs, $2.80 clean fuel pricing."
                 className="rounded-lg border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950/30 transition-colors"
               >
                 Conservative Baseline

@@ -82,16 +82,23 @@ describe('Dashboard', () => {
     expect(screen.getByLabelText(/CO2 Capture Target/i)).toHaveValue(0.4);
   });
 
-  it('applies the Conservative Baseline preset', async () => {
+  it('applies the Conservative Baseline preset and verifies new defaults', async () => {
     renderWithProviders(<Dashboard />);
 
     await waitFor(() => {
       expect(screen.getByText('1. Reactor Conditions')).toBeInTheDocument();
     });
 
+    // 1. Verify the new realistic defaults (Forcados profile) are loaded on mount
+    expect(screen.getByLabelText(/Methane Feed Rate/i)).toHaveValue(57.19);
+    expect(screen.getByLabelText(/Upfront Investment/i)).toHaveValue(5500000);
+
+    // 2. Apply Conservative Baseline (Bonny profile)
     fireEvent.click(screen.getByRole('button', { name: 'Conservative Baseline' }));
 
-    expect(screen.getByLabelText(/Upfront Investment/i)).toHaveValue(8000000);
+    // 3. Verify the preset overrides the defaults correctly
+    expect(screen.getByLabelText(/Methane Feed Rate/i)).toHaveValue(73.825);
+    expect(screen.getByLabelText(/Upfront Investment/i)).toHaveValue(6500000);
     expect(screen.getByLabelText(/Clean Fuel Output Price/i)).toHaveValue(2.8);
     expect(screen.getByLabelText(/Operating Costs/i)).toHaveValue(7.5);
   });
@@ -437,6 +444,87 @@ describe('Dashboard', () => {
     await waitFor(() => {
       expect(screen.getByText('85.00%')).toBeInTheDocument();
       expect(screen.getByText('15.00%')).toBeInTheDocument();
+    });
+  });
+
+  it('default form produces realistic ROI and payback on first run', async () => {
+    renderWithProviders(<Dashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByText('1. Reactor Conditions')).toBeInTheDocument();
+    });
+
+    // Override fetch to mock the /tea response while letting other calls through
+    vi.mocked(fetch).mockImplementation((input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/auth/me')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: '1',
+            email: 'test@example.com',
+            role: 'commercial',
+          }),
+        } as Response);
+      }
+      if (url.includes('/tea')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            predictions: { ch4_conversion: 0.89, syngas_yield_mol_per_mol_ch4: 2.97 },
+            model_versions: { ch4_conversion: 'v1', syngas_yield_mol_per_mol_ch4: 'v1' },
+            financials: {
+              roi_pct: 77.0,
+              payback_years: 1.3,
+              annual_net_cash_flow_usd: 4235000,
+              co2_consumed_tonnes_per_day: 10,
+              syngas_kmol_per_day: 100,
+              syngas_nm3_per_day: 100,
+              syngas_revenue_usd_per_day: 100,
+              carbon_credit_value_usd_per_day: 100,
+              total_revenue_usd_per_day: 200,
+              feed_cost_usd_per_day: 50,
+              opex_usd_per_day: 10,
+              net_cash_flow_usd_per_day: 140,
+              currency: 'USD',
+            },
+            warnings: [],
+          }),
+        } as Response);
+      }
+      // market-prices fallback
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          natural_gas_price_usd_per_mmbtu: 3.25,
+          syngas_price_usd_per_kmol: 4.1,
+          carbon_credit_price_usd_per_tonne_co2e: 28.5,
+          currency: 'USD',
+          source: 'mock-fixture-v1',
+          is_mock: true,
+          as_of: '2026-11-04T12:00:00Z',
+          cached: false,
+          cache_ttl_seconds: 86400,
+        }),
+      } as Response);
+    });
+
+    // Verify defaults are set to Forcados profile before running
+    expect(screen.getByLabelText(/Methane Feed Rate/i)).toHaveValue(57.19);
+    expect(screen.getByLabelText(/Upfront Investment/i)).toHaveValue(5500000);
+
+    // Click "Run Screening"
+    const runButton = screen.getByRole('button', { name: /run screening/i });
+    fireEvent.click(runButton);
+
+    // Assert realistic results appear (ROI < 100%, Payback > 12 months)
+    // 1.3 years rounds to 16 Months in the UI
+    await waitFor(() => {
+      expect(screen.getByText(/77\.00%/i)).toBeInTheDocument();
+      expect(screen.getByText(/16 Months/i)).toBeInTheDocument();
     });
   });
 });
