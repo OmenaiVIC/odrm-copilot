@@ -3,6 +3,7 @@ import { ReactNode } from 'react';
 interface FieldProps {
   label: string;
   unit?: string;
+  hint?: string;
   id: string;
   type?: string;
   value: string | number;
@@ -15,6 +16,7 @@ interface FieldProps {
 export function Field({
   label,
   unit,
+  hint,
   id,
   type = 'number',
   value,
@@ -38,6 +40,7 @@ export function Field({
           type={type}
           value={value}
           onChange={onChange}
+          aria-describedby={hint ? `${id}-hint` : undefined}
           className={`rounded-lg border px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:border-zinc-700 dark:text-white ${
             error ? 'border-red-500 focus:ring-red-500' : 'border-gray-300'
           }`}
@@ -45,6 +48,11 @@ export function Field({
         />
       )}
       
+      {hint && (
+        <span id={`${id}-hint`} className="text-xs text-gray-500 dark:text-gray-400">
+          {hint}
+        </span>
+      )}
       {error && <span className="text-xs text-red-500">{error}</span>}
     </div>
   );

@@ -1,4 +1,5 @@
 import { TeaRequest, TeaResponse } from '@/lib/types';
+import { formatBreakEvenMonths } from '@/lib/format';
 import { LoadingState } from './loading-state';
 import { ReportDownload } from './report-download';
 
@@ -10,11 +11,16 @@ interface ResultsPanelProps {
 }
 
 const WARNING_MESSAGES: Record<string, string> = {
-  carbon_credit_not_included: 'CO2 utilization is zero. Carbon credit revenue is not included.',
-  negative_annual_cash_flow: 'Annual cash flow is negative. Payback is not available.',
-  syngas_yield_out_of_envelope: 'Predicted syngas yield is outside the screening envelope.',
-  zero_syngas_price: 'Syngas price is zero. Product revenue is zero.',
-  zero_carbon_price: 'Carbon-credit price is zero. Credit value is zero.',
+  carbon_credit_not_included:
+    'CO2 capture target is zero. Environmental revenue is not included.',
+  negative_annual_cash_flow:
+    'Annual net profit is negative under the supplied assumptions.',
+  syngas_yield_out_of_envelope:
+    'Predicted clean fuel output is outside the screening envelope.',
+  zero_syngas_price:
+    'Clean fuel output price is zero. Clean fuel revenue is zero.',
+  zero_carbon_price:
+    'Environmental revenue price is zero. Environmental revenue is zero.',
 };
 
 export function ResultsPanel({ data, request, isLoading, isError }: ResultsPanelProps) {
@@ -39,7 +45,7 @@ export function ResultsPanel({ data, request, isLoading, isError }: ResultsPanel
     return (
       <div className="flex h-full min-h-[400px] flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50 p-6 dark:border-zinc-800 dark:bg-zinc-900/50">
         <p className="text-gray-500 text-center max-w-xs">
-          Enter plant conditions and financial assumptions, then click <strong>Run Screening</strong> to see the AI predictions and financial ROI.
+          Enter plant conditions and financial assumptions, then click <strong>Run Screening</strong> to see the AI simulation engine and financial feasibility.
         </p>
       </div>
     );
@@ -51,16 +57,16 @@ export function ResultsPanel({ data, request, isLoading, isError }: ResultsPanel
     <div className="flex flex-col gap-6">
       {/* 1. Predictions */}
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 className="text-lg font-semibold mb-4">AI Process Predictions</h3>
+        <h3 className="text-lg font-semibold mb-4">AI Simulation Engine</h3>
         <div className="grid grid-cols-2 gap-4">
           <div className="rounded-lg bg-blue-50 p-4 dark:bg-blue-900/20">
-            <p className="text-sm text-blue-800 dark:text-blue-300 mb-1">CH4 Conversion</p>
+            <p className="text-sm text-blue-800 dark:text-blue-300 mb-1">Methane Captured</p>
             <p className="text-2xl font-bold text-blue-900 dark:text-blue-100">
               {(predictions.ch4_conversion * 100).toFixed(2)}%
             </p>
           </div>
           <div className="rounded-lg bg-green-50 p-4 dark:bg-green-900/20">
-            <p className="text-sm text-green-800 dark:text-green-300 mb-1">Syngas Yield</p>
+            <p className="text-sm text-green-800 dark:text-green-300 mb-1">Clean Industrial Fuel Output</p>
             <p className="text-2xl font-bold text-green-900 dark:text-green-100">
               {predictions.syngas_yield_mol_per_mol_ch4.toFixed(3)} <span className="text-sm font-normal">mol/mol CH4</span>
             </p>
@@ -70,27 +76,25 @@ export function ResultsPanel({ data, request, isLoading, isError }: ResultsPanel
 
       {/* 2. Financials */}
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 className="text-lg font-semibold mb-4">Financial Screening</h3>
+        <h3 className="text-lg font-semibold mb-4">Financial &amp; Climate Feasibility</h3>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div className="rounded-lg border border-gray-100 p-4 dark:border-zinc-800">
-            <p className="text-sm text-gray-500 mb-1">Annual Net Cash Flow</p>
+            <p className="text-sm text-gray-500 mb-1">Annual Net Profit</p>
             <p className={`text-xl font-bold ${financials.annual_net_cash_flow_usd < 0 ? 'text-red-600' : 'text-gray-900 dark:text-white'}`}>
               ${financials.annual_net_cash_flow_usd.toLocaleString(undefined, { maximumFractionDigits: 0 })}
             </p>
           </div>
           <div className="rounded-lg border border-gray-100 p-4 dark:border-zinc-800">
-            <p className="text-sm text-gray-500 mb-1">ROI</p>
+            <p className="text-sm text-gray-500 mb-1">Return on Investment</p>
             <p className={`text-xl font-bold ${financials.roi_pct < 0 ? 'text-red-600' : 'text-green-600'}`}>
               {financials.roi_pct.toFixed(2)}%
             </p>
           </div>
           <div className="rounded-lg border border-gray-100 p-4 dark:border-zinc-800">
-            <p className="text-sm text-gray-500 mb-1">Payback Period</p>
+            <p className="text-sm text-gray-500 mb-1">Break-Even Time</p>
             <p className="text-xl font-bold text-gray-900 dark:text-white">
-              {financials.payback_years !== null 
-                ? `${financials.payback_years.toFixed(2)} years` 
-                : 'Not available'}
+              {formatBreakEvenMonths(financials.payback_years)}
             </p>
           </div>
         </div>
@@ -108,11 +112,11 @@ export function ResultsPanel({ data, request, isLoading, isError }: ResultsPanel
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-zinc-800">
-                <tr><td className="px-4 py-2">Syngas Production</td><td className="px-4 py-2 text-right">{financials.syngas_kmol_per_day.toFixed(2)} kmol/day</td></tr>
+                <tr><td className="px-4 py-2">Clean Fuel Production</td><td className="px-4 py-2 text-right">{financials.syngas_kmol_per_day.toFixed(2)} kmol/day</td></tr>
                 <tr><td className="px-4 py-2">Total Revenue</td><td className="px-4 py-2 text-right">${financials.total_revenue_usd_per_day.toFixed(2)} / day</td></tr>
-                <tr><td className="px-4 py-2">Feed Cost</td><td className="px-4 py-2 text-right">${financials.feed_cost_usd_per_day.toFixed(2)} / day</td></tr>
-                <tr><td className="px-4 py-2">OPEX</td><td className="px-4 py-2 text-right">${financials.opex_usd_per_day.toFixed(2)} / day</td></tr>
-                <tr><td className="px-4 py-2">Net Cash Flow</td><td className="px-4 py-2 text-right">${financials.net_cash_flow_usd_per_day.toFixed(2)} / day</td></tr>
+                <tr><td className="px-4 py-2">Methane Feed Cost</td><td className="px-4 py-2 text-right">${financials.feed_cost_usd_per_day.toFixed(2)} / day</td></tr>
+                <tr><td className="px-4 py-2">Operating Costs</td><td className="px-4 py-2 text-right">${financials.opex_usd_per_day.toFixed(2)} / day</td></tr>
+                <tr><td className="px-4 py-2">Net Profit</td><td className="px-4 py-2 text-right">${financials.net_cash_flow_usd_per_day.toFixed(2)} / day</td></tr>
               </tbody>
             </table>
           </div>
@@ -135,14 +139,32 @@ export function ResultsPanel({ data, request, isLoading, isError }: ResultsPanel
 
       {/* 4. Provenance */}
       <div className="text-xs text-gray-400 dark:text-gray-500">
-        <p>Model Provenance:</p>
+        <p>Simulation Engine Provenance:</p>
         <ul className="list-disc list-inside mt-1 space-y-0.5">
-          <li>CH4 Model: {model_versions.ch4_conversion}</li>
-          <li>Syngas Model: {model_versions.syngas_yield_mol_per_mol_ch4}</li>
+          <li>Methane Model: {model_versions.ch4_conversion}</li>
+          <li>Clean Fuel Model: {model_versions.syngas_yield_mol_per_mol_ch4}</li>
         </ul>
       </div>
 
-      {/* 5. Download */}
+      {/* 5. Compliance */}
+      <details className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900/50">
+        <summary className="cursor-pointer font-semibold text-gray-700 dark:text-gray-300">
+          Compliance &amp; Limitations
+        </summary>
+        <ul className="mt-3 list-disc list-inside space-y-2 text-gray-600 dark:text-gray-400">
+          <li>
+            Not a Bankable Audit: A bank will require an independent engineering firm to verify these numbers before funding your project.
+          </li>
+          <li>
+            Not a Verified Carbon Credit: This calculates your potential carbon savings, but it cannot be sold on international carbon markets without a multi-year, independent verification audit.
+          </li>
+          <li>
+            Not a Blockchain Proof: This is a digital fingerprint of this specific document, not a blockchain-anchored smart contract.
+          </li>
+        </ul>
+      </details>
+
+      {/* 6. Download */}
       {request && <ReportDownload request={request} />}
     </div>
   );

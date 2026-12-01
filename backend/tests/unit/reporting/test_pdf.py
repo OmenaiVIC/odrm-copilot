@@ -112,13 +112,41 @@ def test_pdf_renders_no_warnings_message() -> None:
     assert "No warnings were generated" in extract_text(render_pdf(report))
 
 
+def test_pdf_uses_plain_english_labels_and_month_based_break_even() -> None:
+    report = make_report()
+    text = extract_text(render_pdf(report))
+
+    assert "Methane Captured" in text
+    assert "Clean Industrial Fuel Output" in text
+    assert "Financial & Climate Feasibility" in text
+    assert "Break-Even Time" in text
+    assert report.response.financials.payback_years is not None
+    expected_months = round(report.response.financials.payback_years * 12)
+    assert f"{expected_months} Months" in text
+    assert "CH4 conversion" not in text
+    assert "Syngas yield" not in text
+    assert "Payback period" not in text
+
+
+def test_pdf_preserves_legal_limitations() -> None:
+    text = extract_text(render_pdf(make_report()))
+
+    assert "Not a Bankable Audit" in text
+    assert "Not a Verified Carbon Credit" in text
+    assert "Not a Blockchain Proof" in text
+
+
 def test_pdf_renders_negative_cash_flow_warning_and_unavailable_payback() -> None:
     assumptions = dict(ASSUMPTIONS)
     assumptions["syngas_price_usd_per_kmol"] = 0.0
     assumptions["carbon_credit_price_usd_per_tonne_co2e"] = 0.0
     text = extract_text(render_pdf(make_report(assumptions)))
 
-    assert "Annual net cash flow is negative" in text
+    assert "Annual net profit is negative" in text
+    assert "Clean fuel output price is zero" in text
+    assert "Environmental revenue price is zero" in text
+    assert "Syngas price is zero" not in text
+    assert "Carbon-credit price is zero" not in text
     assert "Not available" in text
 
 

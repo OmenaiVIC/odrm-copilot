@@ -295,4 +295,16 @@ describe('ChatInterface', () => {
 
     expect(await screen.findByText('Please provide capex.')).toBeInTheDocument();
   });
+
+  it('fills the composer from a suggested prompt chip', () => {
+    render(<ChatInterface />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Maximize profit at this site' }),
+    );
+
+    expect(screen.getByLabelText('Message')).toHaveValue(
+      'Maximize profit at this site',
+    );
+  });
 });

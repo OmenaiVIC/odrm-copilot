@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getDemoScreenings } from '@/lib/api';
 import type { DemoScreening } from '@/lib/types';
+import { formatBreakEvenMonths } from '@/lib/format';
 
 interface DemoHistoryProps {
   enabled: boolean;
@@ -57,15 +58,13 @@ export function DemoHistory({ enabled, onSelect }: DemoHistoryProps) {
                 </div>
                 <dl className="grid grid-cols-2 gap-2 text-sm">
                   <div>
-                    <dt className="text-xs text-gray-500">ROI</dt>
+                    <dt className="text-xs text-gray-500">Return on Investment</dt>
                     <dd className="font-semibold text-green-600">{financials.roi_pct.toFixed(2)}%</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-gray-500">Payback</dt>
+                    <dt className="text-xs text-gray-500">Break-Even Time</dt>
                     <dd className="font-semibold text-gray-900 dark:text-white">
-                      {financials.payback_years !== null
-                        ? `${financials.payback_years.toFixed(2)} years`
-                        : 'Not available'}
+                      {formatBreakEvenMonths(financials.payback_years)}
                     </dd>
                   </div>
                 </dl>

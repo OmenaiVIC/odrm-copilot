@@ -11,6 +11,11 @@ import { ResultsPanel } from '@/components/dashboard/results-panel';
 
 const MAX_MESSAGE_CHARS = 2_000;
 const MAX_HISTORY_MESSAGES = 10;
+const PROMPT_CHIPS = [
+  'Maximize profit at this site',
+  'What if upfront investment rises to $7M?',
+  'Explain this report for an ESG investor',
+];
 
 interface ChatEntry {
   id: number;
@@ -265,6 +270,26 @@ export function ChatInterface() {
               {error.retryable && <p className="mt-1">You can retry when the service is available.</p>}
             </div>
           )}
+        </div>
+
+        <div
+          role="group"
+          aria-label="Suggested prompts"
+          className="mt-6 flex flex-wrap gap-2"
+        >
+          {PROMPT_CHIPS.map((prompt) => (
+            <button
+              key={prompt}
+              type="button"
+              onClick={() => {
+                setMessage(prompt);
+                textareaRef.current?.focus();
+              }}
+              className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300 dark:hover:bg-emerald-900/40"
+            >
+              {prompt}
+            </button>
+          ))}
         </div>
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">

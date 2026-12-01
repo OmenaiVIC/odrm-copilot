@@ -40,32 +40,34 @@ export function ConditionsFields({ state, onChange, errors }: ConditionsFieldsPr
         error={errors.pressure_bar}
       />
       <Field
-        label="CH4:O2 Ratio"
-        unit="mol/mol"
+        label="Gas Mix Balance (Methane : Oxygen)"
+        unit="mol/mol (CH4:O2)"
+        hint="Methane-to-oxygen ratio"
         id="ch4_o2_ratio"
         value={state.ch4_o2_ratio}
         onChange={(e) => onChange('ch4_o2_ratio', e.target.value)}
         error={errors.ch4_o2_ratio}
       />
       <Field
-        label="CO2:CH4 Ratio"
-        unit="mol/mol"
+        label="CO2-to-Methane Ratio"
+        unit="mol/mol (CO2:CH4)"
         id="co2_ch4_ratio"
         value={state.co2_ch4_ratio}
         onChange={(e) => onChange('co2_ch4_ratio', e.target.value)}
         error={errors.co2_ch4_ratio}
       />
       <Field
-        label="H2O:CH4 Ratio"
-        unit="mol/mol"
+        label="Steam-to-Methane Ratio"
+        unit="mol/mol (H2O:CH4)"
         id="h2o_ch4_ratio"
         value={state.h2o_ch4_ratio}
         onChange={(e) => onChange('h2o_ch4_ratio', e.target.value)}
         error={errors.h2o_ch4_ratio}
       />
       <Field
-        label="GHSV"
-        unit="1/h"
+        label="Gas Flow Rate"
+        unit="1/h (GHSV)"
+        hint="Gas hourly space velocity"
         id="ghsv_per_h"
         value={state.ghsv_per_h}
         onChange={(e) => onChange('ghsv_per_h', e.target.value)}
@@ -101,8 +103,9 @@ export function ConditionsFields({ state, onChange, errors }: ConditionsFieldsPr
         required={false}
       />
       <Field
-        label="N2 Dilution"
-        unit="mol%"
+        label="Inert Gas Impurity"
+        unit="mol% (N2)"
+        hint="Nitrogen dilution"
         id="n2_dilution_mol_pct"
         value={state.n2_dilution_mol_pct}
         onChange={(e) => onChange('n2_dilution_mol_pct', e.target.value)}

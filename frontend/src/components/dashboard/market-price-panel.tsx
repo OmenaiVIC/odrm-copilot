@@ -56,15 +56,15 @@ export function MarketPricePanel({
       
       <div className="grid grid-cols-3 gap-4 mb-4">
         <div>
-          <p className="text-xs text-gray-500 mb-1">Natural Gas</p>
+          <p className="text-xs text-gray-500 mb-1">Natural Gas Price</p>
           <p className="font-medium">${data.natural_gas_price_usd_per_mmbtu.toFixed(2)} <span className="text-xs text-gray-500">/ MMBtu</span></p>
         </div>
         <div>
-          <p className="text-xs text-gray-500 mb-1">Syngas</p>
+          <p className="text-xs text-gray-500 mb-1">Clean Fuel Output</p>
           <p className="font-medium">${data.syngas_price_usd_per_kmol.toFixed(2)} <span className="text-xs text-gray-500">/ kmol</span></p>
         </div>
         <div>
-          <p className="text-xs text-gray-500 mb-1">Carbon Credit</p>
+          <p className="text-xs text-gray-500 mb-1">Environmental Revenue</p>
           <p className="font-medium">${data.carbon_credit_price_usd_per_tonne_co2e.toFixed(2)} <span className="text-xs text-gray-500">/ tCO2e</span></p>
         </div>
       </div>

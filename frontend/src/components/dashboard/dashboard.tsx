@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useMarketPrices } from '@/hooks/use-market-prices';
 import { postTea } from '@/lib/api';
@@ -8,6 +8,7 @@ import { DetectionPanel } from '@/components/detection/detection-panel';
 import { ConditionsFields, ConditionsState } from './conditions-fields';
 import { DemoHistory } from './demo-history';
 import { FinancialFields, FinancialState } from './financial-fields';
+import { HeroKpis } from './hero-kpis';
 import { MarketPricePanel } from './market-price-panel';
 import { ResultsPanel } from './results-panel';
 import { RoadmapBanner } from './roadmap-banner';
@@ -74,6 +75,7 @@ function toFinancialState(assumptions: TeaRequest['assumptions']): FinancialStat
 
 export function Dashboard() {
   const { user, logout } = useAuth();
+  const screeningFormRef = useRef<HTMLFormElement>(null);
 
   const [conditions, setConditions] = useState<ConditionsState>(DEFAULT_CONDITIONS);
   const [financials, setFinancials] = useState<FinancialState>(DEFAULT_FINANCIALS);
@@ -196,6 +198,13 @@ export function Dashboard() {
   const resultData = demoSelection?.response ?? teaMutation.data;
   const resultRequest = demoSelection?.request ?? teaMutation.variables;
 
+  const handleRunFeasibility = () => {
+    screeningFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => {
+      document.getElementById('temperature_c')?.focus();
+    }, 0);
+  };
+
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-8 flex flex-col gap-8">
       
@@ -224,14 +233,21 @@ export function Dashboard() {
         </div>
       </header>
 
-      <DetectionPanel />
+      <DetectionPanel onRunFeasibility={handleRunFeasibility} />
+
+      <HeroKpis />
 
       <DemoHistory
         enabled={user?.role === 'demo_reviewer'}
         onSelect={handleSelectDemoScreening}
       />
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      <form
+        id="screening-form"
+        ref={screeningFormRef}
+        onSubmit={handleSubmit}
+        className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start"
+      >
         
         {/* LEFT COLUMN: Inputs */}
         <div className="flex flex-col gap-8">
@@ -246,7 +262,7 @@ export function Dashboard() {
               <button
                 type="button"
                 onClick={handleUseConservativeBaseline}
-                title="Applies 8M CAPEX, 7.5% OPEX, and 2.80 syngas pricing for a ~23-month payback at default conditions."
+                title="Applies $8M upfront investment, 7.5% operating costs, and $2.80 clean fuel output pricing at default conditions."
                 className="rounded-lg border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950/30 transition-colors"
               >
                 Conservative Baseline

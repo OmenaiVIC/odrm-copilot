@@ -72,14 +72,14 @@ describe('Dashboard', () => {
     });
   });
 
-  it('defaults CO2 utilization to 0.40', async () => {
+  it('defaults CO2 capture target to 0.40', async () => {
     renderWithProviders(<Dashboard />);
 
     await waitFor(() => {
       expect(screen.getByText('1. Reactor Conditions')).toBeInTheDocument();
     });
 
-    expect(screen.getByLabelText(/CO2 Utilization/i)).toHaveValue(0.4);
+    expect(screen.getByLabelText(/CO2 Capture Target/i)).toHaveValue(0.4);
   });
 
   it('applies the Conservative Baseline preset', async () => {
@@ -91,9 +91,9 @@ describe('Dashboard', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Conservative Baseline' }));
 
-    expect(screen.getByLabelText(/^CAPEX/i)).toHaveValue(8000000);
-    expect(screen.getByLabelText(/^Syngas/i)).toHaveValue(2.8);
-    expect(screen.getByLabelText(/^OPEX/i)).toHaveValue(7.5);
+    expect(screen.getByLabelText(/Upfront Investment/i)).toHaveValue(8000000);
+    expect(screen.getByLabelText(/Clean Fuel Output Price/i)).toHaveValue(2.8);
+    expect(screen.getByLabelText(/Operating Costs/i)).toHaveValue(7.5);
   });
 
   it('loads a seeded demo screening into the form and results', async () => {
@@ -198,7 +198,7 @@ describe('Dashboard', () => {
 
     expect(await screen.findByText('90.00%')).toBeInTheDocument();
     expect(screen.getAllByText('50.00%')).toHaveLength(2);
-    expect(screen.getAllByText('1.50 years')).toHaveLength(2);
+    expect(screen.getAllByText('18 Months')).toHaveLength(2);
   });
 
   it('renders a realistic ROI spread across the seeded demo cards', async () => {
@@ -356,14 +356,15 @@ describe('Dashboard', () => {
     expect(roiPcts).toEqual([77, 46, 38]);
     expect(roiPcts.every((value) => value > 100)).toBe(false);
     expect(roiPcts.some((value) => value < 60)).toBe(true);
-    expect(paybacks.some((value) => value > 1.5)).toBe(true);
+    expect(paybacks).toEqual([16, 26, 32]);
+    expect(paybacks.some((value) => value > 18)).toBe(true);
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Load Qua Iboe offshore platform' }),
     );
 
     expect(await screen.findAllByText('38.00%')).toHaveLength(2);
-    expect(screen.getAllByText('2.63 years')).toHaveLength(2);
+    expect(screen.getAllByText('32 Months')).toHaveLength(2);
   });
 
   it('submits the form and renders results', async () => {

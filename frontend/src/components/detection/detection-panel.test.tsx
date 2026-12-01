@@ -9,19 +9,29 @@ vi.mock('react-leaflet', () => ({
     <div data-testid="map-container">{children}</div>
   ),
   TileLayer: () => <div data-testid="tile-layer" />,
-  Marker: ({
+  CircleMarker: ({
     children,
-    position,
+    center,
+    eventHandlers,
+    pathOptions,
   }: {
     children: ReactNode;
-    position: [number, number];
+    center: [number, number];
+    eventHandlers?: { click?: () => void };
+    pathOptions?: { color?: string };
   }) => (
-    <div data-testid="map-marker" data-lat={position[0]} data-lng={position[1]}>
+    <div
+      data-testid="map-marker"
+      data-lat={center[0]}
+      data-lng={center[1]}
+      data-color={pathOptions?.color}
+      onClick={() => eventHandlers?.click?.()}
+    >
       {children}
     </div>
   ),
-  Popup: ({ children }: { children: ReactNode }) => (
-    <div data-testid="map-popup">{children}</div>
+  Tooltip: ({ children }: { children: ReactNode }) => (
+    <div data-testid="map-tooltip">{children}</div>
   ),
 }));
 
@@ -46,13 +56,13 @@ const HOTSPOTS = [
   },
 ];
 
-function renderPanel() {
+function renderPanel(onRunFeasibility?: () => void) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <DetectionPanel />
+      <DetectionPanel onRunFeasibility={onRunFeasibility} />
     </QueryClientProvider>,
   );
 }
@@ -128,7 +138,34 @@ describe('DetectionPanel', () => {
     expect(markers).toHaveLength(2);
     expect(markers[0]).toHaveAttribute('data-lat', '4.8156');
     expect(markers[0]).toHaveAttribute('data-lng', '7.0498');
+    expect(markers[0]).toHaveAttribute('data-color', '#b45309');
     expect(markers[1]).toHaveAttribute('data-lat', '4.8167');
     expect(markers[1]).toHaveAttribute('data-lng', '7.0333');
+    expect(markers[1]).toHaveAttribute('data-color', '#0f766e');
+  });
+
+  it('opens a plain-English site drawer and triggers the feasibility CTA', async () => {
+    const onRunFeasibility = vi.fn();
+    renderPanel(onRunFeasibility);
+
+    await screen.findAllByText('mock-nogiet-001');
+    fireEvent.click(screen.getAllByTestId('map-marker')[0]);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Forcados Terminal' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Estimated flare')).toBeInTheDocument();
+    expect(screen.getByText('Potential CO2 capture')).toBeInTheDocument();
+    expect(screen.getByText('Estimated revenue')).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Run Feasibility Simulation' }),
+    );
+    expect(onRunFeasibility).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close details' }));
+    expect(
+      screen.queryByRole('heading', { name: 'Forcados Terminal' }),
+    ).not.toBeInTheDocument();
   });
 });

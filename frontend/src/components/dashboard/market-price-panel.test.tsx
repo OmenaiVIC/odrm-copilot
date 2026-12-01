@@ -40,6 +40,9 @@ describe('MarketPricePanel', () => {
     );
 
     expect(screen.getByText('MOCK DATA')).toBeInTheDocument();
+    expect(screen.getByText('Natural Gas Price')).toBeInTheDocument();
+    expect(screen.getByText('Clean Fuel Output')).toBeInTheDocument();
+    expect(screen.getByText('Environmental Revenue')).toBeInTheDocument();
     expect(screen.getByText('$3.25')).toBeInTheDocument();
     expect(screen.getByText('$4.10')).toBeInTheDocument();
     expect(screen.getByText('$28.50')).toBeInTheDocument();

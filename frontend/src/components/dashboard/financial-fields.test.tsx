@@ -18,19 +18,21 @@ describe('FinancialFields', () => {
   it('renders financial inputs and market price inputs', () => {
     render(<FinancialFields state={defaultState} onChange={vi.fn()} errors={{}} />);
     
-    expect(screen.getByLabelText(/CH4 Feed Rate/i)).toHaveValue(100);
-    expect(screen.getByDisplayValue('5000000')).toHaveValue(5000000);
-    
+    expect(screen.getByLabelText(/Methane Feed Rate/i)).toHaveValue(100);
+    expect(screen.getByLabelText(/Upfront Investment/i)).toHaveValue(5000000);
+    expect(screen.getByLabelText(/CO2 Capture Target/i)).toHaveValue(0.4);
+
     // Market prices
-    expect(screen.getByLabelText(/Natural Gas/i)).toHaveValue(3.25);
-    expect(screen.getByLabelText(/Syngas/i)).toHaveValue(4.10);
+    expect(screen.getByLabelText(/Natural Gas Price/i)).toHaveValue(3.25);
+    expect(screen.getByLabelText(/Clean Fuel Output Price/i)).toHaveValue(4.10);
+    expect(screen.getByLabelText(/Environmental Revenue Price/i)).toHaveValue(28.5);
   });
 
   it('triggers onChange when editing a market price', () => {
     const onChange = vi.fn();
     render(<FinancialFields state={defaultState} onChange={onChange} errors={{}} />);
     
-    fireEvent.change(screen.getByLabelText(/Natural Gas/i), { target: { value: '4.00' } });
+    fireEvent.change(screen.getByLabelText(/Natural Gas Price/i), { target: { value: '4.00' } });
     expect(onChange).toHaveBeenCalledWith('natural_gas_price_usd_per_mmbtu', '4.00');
   });
 });

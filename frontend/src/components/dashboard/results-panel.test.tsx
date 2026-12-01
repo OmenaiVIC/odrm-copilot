@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { ResultsPanel } from './results-panel';
 import { TeaRequest, TeaResponse } from '@/lib/types';
@@ -56,17 +56,41 @@ describe('ResultsPanel', () => {
   it('renders predictions and financials correctly', () => {
     render(<ResultsPanel data={mockData} isLoading={false} isError={false} />);
     
+    expect(screen.getByText('Methane Captured')).toBeInTheDocument();
+    expect(screen.getByText('Clean Industrial Fuel Output')).toBeInTheDocument();
+    expect(screen.getByText('Financial & Climate Feasibility')).toBeInTheDocument();
+
     // Predictions
     expect(screen.getByText('85.00%')).toBeInTheDocument();
     expect(screen.getByText('2.410')).toBeInTheDocument();
     
     // Financial KPIs
-    expect(screen.getByText('$4,785,000')).toBeInTheDocument(); // Annual cash flow
-    expect(screen.getByText('95.70%')).toBeInTheDocument(); // ROI
-    expect(screen.getByText('1.04 years')).toBeInTheDocument(); // Payback
+    expect(screen.getByText('$4,785,000')).toBeInTheDocument();
+    expect(screen.getByText('Annual Net Profit')).toBeInTheDocument();
+    expect(screen.getByText('95.70%')).toBeInTheDocument();
+    expect(screen.getByText('Break-Even Time')).toBeInTheDocument();
+    expect(screen.getByText('12 Months')).toBeInTheDocument();
     
     // Warnings
-    expect(screen.getByText(/Annual cash flow is negative/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Annual net profit is negative/i),
+    ).toBeInTheDocument();
+  });
+
+  it('exposes the legal limitations in a compliance disclosure', () => {
+    render(<ResultsPanel data={mockData} isLoading={false} isError={false} />);
+
+    fireEvent.click(screen.getByText('Compliance & Limitations'));
+
+    expect(
+      screen.getByText(/A bank will require an independent engineering firm/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/cannot be sold on international carbon markets/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/not a blockchain-anchored smart contract/i),
+    ).toBeInTheDocument();
   });
 
   it('renders the report download only when both data and request exist', () => {

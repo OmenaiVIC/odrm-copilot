@@ -4,10 +4,10 @@ export function RoadmapBanner() {
   return (
     <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50/50 p-6 dark:border-zinc-700 dark:bg-zinc-900/30">
       <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">
-        🚀 Coming Soon: Operational Intelligence
+        Current Capability
       </h3>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-        The following features are currently in development and will be unlocked during the NUPRC Pilot phase.
+        The screening workflow is live today. The operational-intelligence features below are in development for the NUPRC Pilot phase.
       </p>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

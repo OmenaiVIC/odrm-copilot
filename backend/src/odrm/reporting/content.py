@@ -15,16 +15,20 @@ CURRENCY = "USD"
 
 WARNING_MESSAGES: dict[str, str] = {
     "carbon_credit_not_included": (
-        "Carbon-credit revenue is excluded because the CO2 utilization fraction is zero."
+        "Environmental revenue is excluded because the CO2 capture target is zero."
     ),
     "negative_annual_cash_flow": (
-        "Annual net cash flow is negative under the supplied assumptions."
+        "Annual net profit is negative under the supplied assumptions."
     ),
     "syngas_yield_out_of_envelope": (
-        "Predicted syngas yield falls outside the surrogate model's validated range."
+        "Predicted clean fuel output falls outside the validated screening range."
     ),
-    "zero_syngas_price": "Syngas price is zero, so syngas revenue is zero.",
-    "zero_carbon_price": "Carbon-credit price is zero, so carbon-credit revenue is zero.",
+    "zero_syngas_price": (
+        "Clean fuel output price is zero, so clean fuel revenue is zero."
+    ),
+    "zero_carbon_price": (
+        "Environmental revenue price is zero, so environmental revenue is zero."
+    ),
 }
 
 

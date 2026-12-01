@@ -23,7 +23,7 @@ export function FinancialFields({ state, onChange, errors }: FinancialFieldsProp
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Field
-          label="CH4 Feed Rate"
+          label="Methane Feed Rate"
           unit="kmol/h"
           id="ch4_feed_kmol_per_h"
           value={state.ch4_feed_kmol_per_h}
@@ -31,7 +31,7 @@ export function FinancialFields({ state, onChange, errors }: FinancialFieldsProp
           error={errors.ch4_feed_kmol_per_h}
         />
         <Field
-          label="CAPEX"
+          label="Upfront Investment"
           unit="USD"
           id="capex_usd"
           value={state.capex_usd}
@@ -39,7 +39,7 @@ export function FinancialFields({ state, onChange, errors }: FinancialFieldsProp
           error={errors.capex_usd}
         />
         <Field
-          label="CO2 Utilization"
+          label="CO2 Capture Target"
           unit="fraction (0-1)"
           id="co2_utilization_fraction"
           value={state.co2_utilization_fraction}
@@ -52,7 +52,7 @@ export function FinancialFields({ state, onChange, errors }: FinancialFieldsProp
         <h4 className="text-sm font-semibold mb-4 text-gray-700 dark:text-gray-300">Market Prices (Editable)</h4>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field
-            label="Natural Gas"
+            label="Natural Gas Price"
             unit="USD/MMBtu"
             id="natural_gas_price_usd_per_mmbtu"
             value={state.natural_gas_price_usd_per_mmbtu}
@@ -60,7 +60,7 @@ export function FinancialFields({ state, onChange, errors }: FinancialFieldsProp
             error={errors.natural_gas_price_usd_per_mmbtu}
           />
           <Field
-            label="Syngas"
+            label="Clean Fuel Output Price"
             unit="USD/kmol"
             id="syngas_price_usd_per_kmol"
             value={state.syngas_price_usd_per_kmol}
@@ -68,7 +68,7 @@ export function FinancialFields({ state, onChange, errors }: FinancialFieldsProp
             error={errors.syngas_price_usd_per_kmol}
           />
           <Field
-            label="Carbon Credit"
+            label="Environmental Revenue Price"
             unit="USD/tCO2e"
             id="carbon_credit_price_usd_per_tonne_co2e"
             value={state.carbon_credit_price_usd_per_tonne_co2e}
@@ -84,8 +84,8 @@ export function FinancialFields({ state, onChange, errors }: FinancialFieldsProp
         </summary>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
           <Field
-            label="OPEX"
-            unit="% of CAPEX/year"
+            label="Operating Costs"
+            unit="% of initial investment/year"
             id="opex_pct_of_capex_per_year"
             value={state.opex_pct_of_capex_per_year}
             onChange={(e) => onChange('opex_pct_of_capex_per_year', e.target.value)}

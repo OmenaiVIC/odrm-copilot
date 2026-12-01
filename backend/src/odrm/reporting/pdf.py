@@ -201,6 +201,12 @@ def _usd(value: float) -> str:
     return f"${value:,.2f}"
 
 
+def _break_even(payback_years: float | None) -> str:
+    if payback_years is None:
+        return "Not available"
+    return f"{round(payback_years * 12)} Months"
+
+
 def _optional(value: float | str | None, unit: str) -> str:
     if value is None:
         return "Not provided"
@@ -337,28 +343,24 @@ def _build_story(report: ReportData, styles: dict[str, ParagraphStyle]) -> list[
         )
     )
 
-    payback = (
-        "Not available"
-        if financials.payback_years is None
-        else f"{financials.payback_years:.2f} years"
-    )
+    payback = _break_even(financials.payback_years)
     story.extend(_section("Executive Summary", styles))
     kpi_rows: list[list[Any]] = [
         [
             Paragraph("Metric", styles["cell_header"]),
             Paragraph("Value", styles["cell_header"]),
         ],
-        [_cell("CH4 conversion", styles["cell"]), _cell(f"{predictions['ch4_conversion'] * 100:.2f}%", styles["cell"])],
+        [_cell("Methane Captured", styles["cell"]), _cell(f"{predictions['ch4_conversion'] * 100:.2f}%", styles["cell"])],
         [
-            _cell("Syngas yield", styles["cell"]),
+            _cell("Clean Industrial Fuel Output", styles["cell"]),
             _cell(f"{predictions['syngas_yield_mol_per_mol_ch4']:.2f} mol/mol CH4", styles["cell"]),
         ],
         [
-            _cell("Annual net cash flow", styles["cell"]),
+            _cell("Annual Net Profit", styles["cell"]),
             _cell(f"{_usd(financials.annual_net_cash_flow_usd)} / year", styles["cell"]),
         ],
-        [_cell("ROI", styles["cell"]), _cell(f"{financials.roi_pct:.2f}%", styles["cell"])],
-        [_cell("Payback period", styles["cell"]), _cell(payback, styles["cell"])],
+        [_cell("Return on Investment", styles["cell"]), _cell(f"{financials.roi_pct:.2f}%", styles["cell"])],
+        [_cell("Break-Even Time", styles["cell"]), _cell(payback, styles["cell"])],
     ]
     story.append(_table(kpi_rows, [_CONTENT_WIDTH * 0.45, _CONTENT_WIDTH * 0.55]))
     story.extend(
@@ -375,10 +377,10 @@ def _build_story(report: ReportData, styles: dict[str, ParagraphStyle]) -> list[
                         _cell("Pressure", styles["cell"]),
                         _cell(f"{conditions.pressure_bar:.2f} bar", styles["cell"]),
                     ],
-                    [_cell("CH4/O2 ratio", styles["cell"]), _cell(f"{conditions.ch4_o2_ratio:.2f}", styles["cell"])],
-                    [_cell("CO2/CH4 ratio", styles["cell"]), _cell(f"{conditions.co2_ch4_ratio:.2f}", styles["cell"])],
-                    [_cell("H2O/CH4 ratio", styles["cell"]), _cell(f"{conditions.h2o_ch4_ratio:.2f}", styles["cell"])],
-                    [_cell("GHSV", styles["cell"]), _cell(f"{conditions.ghsv_per_h:,.0f} 1/h", styles["cell"])],
+                    [_cell("Gas Mix Balance (Methane : Oxygen)", styles["cell"]), _cell(f"{conditions.ch4_o2_ratio:.2f}", styles["cell"])],
+                    [_cell("CO2-to-Methane Ratio", styles["cell"]), _cell(f"{conditions.co2_ch4_ratio:.2f}", styles["cell"])],
+                    [_cell("Steam-to-Methane Ratio", styles["cell"]), _cell(f"{conditions.h2o_ch4_ratio:.2f}", styles["cell"])],
+                    [_cell("Gas Flow Rate (GHSV)", styles["cell"]), _cell(f"{conditions.ghsv_per_h:,.0f} 1/h", styles["cell"])],
                     [
                         _cell("Catalyst", styles["cell"]),
                         _cell(safe_report_text(conditions.catalyst, max_length=80), styles["cell"]),
@@ -388,7 +390,7 @@ def _build_story(report: ReportData, styles: dict[str, ParagraphStyle]) -> list[
                         _cell(_optional(conditions.catalyst_loading_wt_pct, "wt%"), styles["cell"]),
                     ],
                     [
-                        _cell("N2 dilution", styles["cell"]),
+                        _cell("Inert Gas Impurity", styles["cell"]),
                         _cell(_optional(conditions.n2_dilution_mol_pct, "mol%"), styles["cell"]),
                     ],
                 ],
@@ -397,7 +399,7 @@ def _build_story(report: ReportData, styles: dict[str, ParagraphStyle]) -> list[
         ]
     )
 
-    story.extend(_section("AI Predictions and Provenance", styles))
+    story.extend(_section("AI Simulation Engine and Provenance", styles))
     prediction_rows: list[list[Any]] = [
         [
             Paragraph("Target", styles["cell_header"]),
@@ -405,12 +407,12 @@ def _build_story(report: ReportData, styles: dict[str, ParagraphStyle]) -> list[
             Paragraph("Model version", styles["cell_header"]),
         ],
         [
-            _cell("CH4 conversion", styles["cell"]),
+            _cell("Methane Captured", styles["cell"]),
             _cell(f"{predictions['ch4_conversion'] * 100:.2f}%", styles["cell"]),
             _cell(report.response.model_versions["ch4_conversion"], styles["cell_mono"]),
         ],
         [
-            _cell("Syngas yield", styles["cell"]),
+            _cell("Clean Industrial Fuel Output", styles["cell"]),
             _cell(f"{predictions['syngas_yield_mol_per_mol_ch4']:.2f} mol/mol CH4", styles["cell"]),
             _cell(
                 report.response.model_versions["syngas_yield_mol_per_mol_ch4"],
@@ -421,20 +423,20 @@ def _build_story(report: ReportData, styles: dict[str, ParagraphStyle]) -> list[
     story.append(_table(prediction_rows, [_CONTENT_WIDTH * 0.3, _CONTENT_WIDTH * 0.4, _CONTENT_WIDTH * 0.3]))
     story.append(
         Paragraph(
-            "These predictions come from the pinned surrogate models listed above and are "
-            "not LLM-generated.",
+            "These predictions come from the AI simulation engine (pinned models) listed "
+            "above and are not LLM-generated.",
             styles["body"],
         )
     )
 
-    story.extend(_section("Financial Screening", styles))
+    story.extend(_section("Financial & Climate Feasibility", styles))
     financial_rows: list[list[Any]] = [
         [
             Paragraph("Metric", styles["cell_header"]),
             Paragraph("Value", styles["cell_header"]),
         ],
         [
-            _cell("Syngas production", styles["cell"]),
+            _cell("Clean Fuel Production", styles["cell"]),
             _cell(
                 f"{financials.syngas_kmol_per_day:,.2f} kmol/day "
                 f"({financials.syngas_nm3_per_day:,.2f} Nm3/day)",
@@ -442,66 +444,66 @@ def _build_story(report: ReportData, styles: dict[str, ParagraphStyle]) -> list[
             ),
         ],
         [
-            _cell("Syngas revenue", styles["cell"]),
+            _cell("Clean Fuel Revenue", styles["cell"]),
             _cell(f"{_usd(financials.syngas_revenue_usd_per_day)} / day", styles["cell"]),
         ],
         [
-            _cell("CO2 consumed", styles["cell"]),
+            _cell("CO2 Captured", styles["cell"]),
             _cell(f"{financials.co2_consumed_tonnes_per_day:,.4f} tonnes/day", styles["cell"]),
         ],
         [
-            _cell("Carbon-credit value", styles["cell"]),
+            _cell("Environmental Revenue", styles["cell"]),
             _cell(f"{_usd(financials.carbon_credit_value_usd_per_day)} / day", styles["cell"]),
         ],
         [
-            _cell("Total revenue", styles["cell"]),
+            _cell("Total Revenue", styles["cell"]),
             _cell(f"{_usd(financials.total_revenue_usd_per_day)} / day", styles["cell"]),
         ],
         [
-            _cell("Feed cost", styles["cell"]),
+            _cell("Methane Feed Cost", styles["cell"]),
             _cell(f"{_usd(financials.feed_cost_usd_per_day)} / day", styles["cell"]),
         ],
         [
-            _cell("OPEX", styles["cell"]),
+            _cell("Operating Costs", styles["cell"]),
             _cell(f"{_usd(financials.opex_usd_per_day)} / day", styles["cell"]),
         ],
         [
-            _cell("Net cash flow", styles["cell"]),
+            _cell("Net Profit", styles["cell"]),
             _cell(f"{_usd(financials.net_cash_flow_usd_per_day)} / day", styles["cell"]),
         ],
         [
-            _cell("Annual net cash flow", styles["cell"]),
+            _cell("Annual Net Profit", styles["cell"]),
             _cell(f"{_usd(financials.annual_net_cash_flow_usd)} / year", styles["cell"]),
         ],
-        [_cell("ROI", styles["cell"]), _cell(f"{financials.roi_pct:.2f}%", styles["cell"])],
-        [_cell("Payback period", styles["cell"]), _cell(payback, styles["cell"])],
+        [_cell("Return on Investment", styles["cell"]), _cell(f"{financials.roi_pct:.2f}%", styles["cell"])],
+        [_cell("Break-Even Time", styles["cell"]), _cell(payback, styles["cell"])],
     ]
     story.append(_table(financial_rows, [_CONTENT_WIDTH * 0.45, _CONTENT_WIDTH * 0.55]))
 
     story.extend(_section("Assumptions Used", styles))
     assumption_rows: list[list[Any]] = [
         [_cell("Assumption", styles["cell_header"]), _cell("Value", styles["cell_header"])],
-        [_cell("CH4 feed rate", styles["cell"]), _cell(f"{assumptions.ch4_feed_kmol_per_h:,.2f} kmol/h", styles["cell"])],
+        [_cell("Methane Feed Rate", styles["cell"]), _cell(f"{assumptions.ch4_feed_kmol_per_h:,.2f} kmol/h", styles["cell"])],
         [
-            _cell("Natural-gas price", styles["cell"]),
+            _cell("Natural Gas Price", styles["cell"]),
             _cell(f"{_usd(assumptions.natural_gas_price_usd_per_mmbtu)} / MMBtu", styles["cell"]),
         ],
         [
-            _cell("Syngas price", styles["cell"]),
+            _cell("Clean Fuel Output Price", styles["cell"]),
             _cell(f"{_usd(assumptions.syngas_price_usd_per_kmol)} / kmol", styles["cell"]),
         ],
         [
-            _cell("Carbon-credit price", styles["cell"]),
+            _cell("Environmental Revenue Price", styles["cell"]),
             _cell(f"{_usd(assumptions.carbon_credit_price_usd_per_tonne_co2e)} / tonne CO2e", styles["cell"]),
         ],
         [
-            _cell("CO2 utilization fraction", styles["cell"]),
+            _cell("CO2 Capture Target", styles["cell"]),
             _cell(f"{assumptions.co2_utilization_fraction * 100:.2f}%", styles["cell"]),
         ],
-        [_cell("CAPEX", styles["cell"]), _cell(_usd(assumptions.capex_usd), styles["cell"])],
+        [_cell("Upfront Investment", styles["cell"]), _cell(_usd(assumptions.capex_usd), styles["cell"])],
         [
-            _cell("OPEX", styles["cell"]),
-            _cell(f"{assumptions.opex_pct_of_capex_per_year:.2f}% of CAPEX / year", styles["cell"]),
+            _cell("Operating Costs", styles["cell"]),
+            _cell(f"{assumptions.opex_pct_of_capex_per_year:.2f}% of upfront investment / year", styles["cell"]),
         ],
         [
             _cell("Operating hours", styles["cell"]),
@@ -519,7 +521,7 @@ def _build_story(report: ReportData, styles: dict[str, ParagraphStyle]) -> list[
     story.extend(_section("Methodology and Limitations", styles))
     story.append(
         Paragraph(
-            "The predictions come from surrogate models trained on synthetic ODRM data and "
+            "The predictions come from an AI simulation engine trained on synthetic ODRM data and "
             "provide screening-level estimates. This report is not a bankable feasibility "
             "study, an audited financial statement, or a verified carbon credit. Values "
             "depend on the supplied assumptions and market prices at the time of input. No "

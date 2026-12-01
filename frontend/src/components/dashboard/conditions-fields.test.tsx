@@ -20,7 +20,11 @@ describe('ConditionsFields', () => {
     
     expect(screen.getByLabelText(/Temperature/i)).toHaveValue(800);
     expect(screen.getByLabelText(/^Catalyst \*$/i)).toHaveValue('Ni/Al2O3');
-    expect(screen.getByLabelText(/N2 Dilution/i)).toHaveValue(null); // blank number input
+    expect(screen.getByLabelText(/Inert Gas Impurity/i)).toHaveValue(null);
+    expect(screen.getByLabelText(/Gas Mix Balance/i)).toHaveValue(2);
+    expect(screen.getByLabelText(/CO2-to-Methane Ratio/i)).toHaveValue(0.5);
+    expect(screen.getByLabelText(/Steam-to-Methane Ratio/i)).toHaveValue(0.2);
+    expect(screen.getByLabelText(/Gas Flow Rate/i)).toHaveValue(5000);
   });
 
   it('calls onChange when a value changes', () => {
