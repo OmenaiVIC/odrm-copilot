@@ -26,6 +26,7 @@ jobs:
         uses: dtolnay/rust-toolchain@1.81.0
         with:
           targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
 
       - name: Cache dependencies
         uses: Swatinem/rust-cache@v2
