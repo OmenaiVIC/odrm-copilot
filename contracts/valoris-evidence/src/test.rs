@@ -1,5 +1,3 @@
-#![cfg(test)]
-
 use crate::{
     leaf_hash, node_hash, Error, ValorisEvidence, ValorisEvidenceClient, LEAF_PREFIX, NODE_PREFIX,
 };
