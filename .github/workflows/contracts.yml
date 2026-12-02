@@ -33,6 +33,9 @@ jobs:
         with:
           workspaces: "./contracts/valoris-evidence -> target"
 
+      - name: Install Stellar CLI v30.0.0
+        run: cargo install stellar-cli --version 30.0.0 --locked
+
       - name: Check formatting
         run: cargo fmt --all -- --check
 
