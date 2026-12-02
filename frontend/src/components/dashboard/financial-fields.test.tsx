@@ -9,15 +9,17 @@ describe('FinancialFields', () => {
     syngas_price_usd_per_kmol: '4.10',
     carbon_credit_price_usd_per_tonne_co2e: '28.50',
     co2_utilization_fraction: '0.40',
-    capex_usd: 5500000,
-    opex_pct_of_capex_per_year: 5.0,
-    operating_hours_per_day: 24.0,
-    operating_days_per_year: 330.0,
+    capex_usd: '5500000',
+    opex_pct_of_capex_per_year: '5.0',
+    operating_hours_per_day: '24.0',
+    operating_days_per_year: '330.0',
   };
+
 
   it('renders financial inputs and market price inputs', () => {
     render(<FinancialFields state={defaultState} onChange={vi.fn()} errors={{}} />);
 
+    // State uses strings, but DOM inputs are type="number", so assertions use numbers.
     expect(screen.getByLabelText(/Methane Feed Rate/i)).toHaveValue(57.19);
     expect(screen.getByLabelText(/Upfront Investment/i)).toHaveValue(5500000);
     expect(screen.getByLabelText(/CO2 Capture Target/i)).toHaveValue(0.4);
