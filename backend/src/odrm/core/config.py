@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     env: str = "local"
     log_level: str = "INFO"
     api_prefix: str = "/api/v1"
-    cors_origins: str = "http://localhost:3000,http://localhost:3001"
+    cors_origins: str = ""
     model_dir: str = "./models"
     data_dir: str = "./data"
     max_temperature_c: float = 1000.0
@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     jwt_issuer: str = "odrm-copilot"
     jwt_audience: str = "odrm-api"
     jwt_access_token_minutes: int = Field(default=60, ge=5, le=1_440)
-    database_url: str = "sqlite:///./odrm.db"
+    database_url: str = "sqlite:///odrm.db"
     auth_cookie_name: str = "odrm_access_token"
     auth_cookie_secure: bool = False
     auth_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
@@ -86,6 +86,18 @@ class Settings(BaseSettings):
             raise ValueError(
                 "chat_max_history_chars must be less than max_request_bytes"
             )
+        return self
+
+    @model_validator(mode="after")
+    def resolve_sqlite_path(self) -> "Settings":
+        from pathlib import Path
+        if self.database_url.startswith("sqlite:///"):
+            db_path = self.database_url.replace("sqlite:///", "", 1)
+            if not Path(db_path).is_absolute():
+                # config.py lives at backend/src/odrm/core/config.py, so four
+                # parents up is the backend/ directory where odrm.db resides.
+                backend_dir = Path(__file__).resolve().parent.parent.parent.parent
+                self.database_url = f"sqlite:///{backend_dir / db_path}"
         return self
 
     @property

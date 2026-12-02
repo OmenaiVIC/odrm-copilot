@@ -13,7 +13,7 @@ def test_security_defaults_are_safe_for_local_development() -> None:
     assert settings.jwt_issuer == "odrm-copilot"
     assert settings.jwt_audience == "odrm-api"
     assert settings.jwt_access_token_minutes == 60
-    assert settings.database_url == "sqlite:///./odrm.db"
+    assert settings.database_url.endswith("odrm.db")
     assert settings.auth_cookie_name == "odrm_access_token"
     assert settings.auth_cookie_secure is False
     assert settings.auth_cookie_samesite == "lax"
