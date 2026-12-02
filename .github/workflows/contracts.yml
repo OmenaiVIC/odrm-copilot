@@ -1,15 +1,22 @@
-name: Soroban Contract CI
+name: Soroban Contract CI & Release
 
 on:
   push:
     branches: [ main ]
     paths:
       - 'contracts/**'
+    tags:
+      - "v*"
   pull_request:
     branches: [ main ]
     paths:
       - 'contracts/**'
   workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: write
+  attestations: write
 
 jobs:
   check:
@@ -22,7 +29,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install Rust 1.91.0 (Soroban SDK 30.x required version)
+      - name: Install Rust 1.91.0
         uses: dtolnay/rust-toolchain@1.91.0
         with:
           targets: wasm32v1-none
@@ -33,8 +40,11 @@ jobs:
         with:
           workspaces: "./contracts/valoris-evidence -> target"
 
-      - name: Install Stellar CLI v30.0.1 (Required by SDK build script)
-        run: cargo install stellar-cli --version 30.0.1 --locked
+      # OFFICIAL SEP-0055 STANDARD: Use the official Stellar CLI action
+      - name: Install Stellar CLI
+        uses: stellar/stellar-cli@v30.0.1
+        with:
+          version: 30.0.1
 
       - name: Check formatting
         run: cargo fmt --all -- --check
@@ -45,5 +55,8 @@ jobs:
       - name: Run tests
         run: cargo test
 
-      - name: Build WASM contract
-        run: cargo build --target wasm32v1-none --release
+      - name: Build and Optimize Contract
+        run: |
+          stellar contract build --manifest-path Cargo.toml
+          stellar contract optimize --wasm target/wasm32v1-none/release/valoris_evidence.wasm
+          mv target/wasm32v1-none/release/valoris_evidence.optimized.wasm target/wasm32v1-none/release/valoris_evidence.wasm
