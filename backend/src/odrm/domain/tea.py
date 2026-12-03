@@ -4,7 +4,11 @@ import math
 from dataclasses import dataclass
 
 from odrm.domain.tea_defaults import (
+    DEFAULT_BASE_CAPACITY_KMOL_PER_H,
+    DEFAULT_BASE_CAPEX_USD,
+    DEFAULT_CAPEX_SCALING_EXPONENT,
     DEFAULT_CO2_UTILIZATION_FRACTION,
+    DEFAULT_LOCATION_FACTOR,
     DEFAULT_OPERATING_DAYS_PER_YEAR,
     DEFAULT_OPERATING_HOURS_PER_DAY,
     DEFAULT_OPEX_PCT_OF_CAPEX_PER_YEAR,
@@ -72,6 +76,97 @@ def _require_at_least(name: str, value: float, minimum: float, inclusive: bool =
 def _require_at_most(name: str, value: float, maximum: float) -> None:
     if value > maximum:
         raise TeaInputError(f"{name} must be <= {maximum:g}; got {value!r}")
+
+
+def estimate_ch4_feed_kmol_per_h(
+    flare_volume_nm3_per_h: float,
+    methane_concentration: float,
+) -> float:
+    """Estimate methane feed from flare-gas volume and methane concentration.
+
+    Flare volume is normal cubic metres per hour at 0 C and 1 atm. Dividing by
+    the molar volume converts it to kmol/h, then the methane fraction gives the
+    methane-only feed rate.
+    """
+    _require_finite("flare_volume_nm3_per_h", flare_volume_nm3_per_h)
+    _require_finite("methane_concentration", methane_concentration)
+    _require_at_least("flare_volume_nm3_per_h", flare_volume_nm3_per_h, 0.0, inclusive=False)
+    _require_at_most("flare_volume_nm3_per_h", flare_volume_nm3_per_h, 100_000_000.0)
+    _require_at_least("methane_concentration", methane_concentration, 0.0, inclusive=False)
+    _require_at_most("methane_concentration", methane_concentration, 1.0)
+
+    feed_rate = (
+        flare_volume_nm3_per_h * methane_concentration / MOLAR_VOLUME_NM3_PER_KMOL
+    )
+    _require_finite("ch4_feed_kmol_per_h", feed_rate)
+    _require_at_most("ch4_feed_kmol_per_h", feed_rate, 1_000_000.0)
+    return feed_rate
+
+
+def estimate_capex_usd(
+    capacity_kmol_per_h: float,
+    location_factor: float = DEFAULT_LOCATION_FACTOR,
+) -> float:
+    """Estimate CAPEX with the Six-Tenths Rule capacity-scaling relationship."""
+    _require_finite("capacity_kmol_per_h", capacity_kmol_per_h)
+    _require_finite("location_factor", location_factor)
+    _require_at_least("capacity_kmol_per_h", capacity_kmol_per_h, 0.0, inclusive=False)
+    _require_at_most("capacity_kmol_per_h", capacity_kmol_per_h, 1_000_000.0)
+    _require_at_least("location_factor", location_factor, 0.0, inclusive=False)
+    _require_at_most("location_factor", location_factor, 10.0)
+
+    capex: float = (
+        DEFAULT_BASE_CAPEX_USD
+        * (capacity_kmol_per_h / DEFAULT_BASE_CAPACITY_KMOL_PER_H)
+        ** DEFAULT_CAPEX_SCALING_EXPONENT
+        * location_factor
+    )
+    _require_finite("capex_usd", capex)
+    _require_at_most("capex_usd", capex, 1e12)
+    return capex
+
+
+def resolve_tea_economics(
+    *,
+    ch4_feed_kmol_per_h: float | None,
+    capex_usd: float | None,
+    flare_volume_nm3_per_h: float | None = None,
+    methane_concentration: float | None = None,
+    capacity_kmol_per_h: float | None = None,
+    location_factor: float | None = None,
+) -> tuple[float, float]:
+    """Resolve effective feed rate and CAPEX from physics inputs or manual overrides.
+
+    Physics-based inputs take precedence when complete; manual values are the
+    fallback for expert overrides and older payloads.
+    """
+    flare_volume = flare_volume_nm3_per_h
+    methane = methane_concentration
+    if (flare_volume is None) != (methane is None):
+        raise TeaInputError(
+            "flare_volume_nm3_per_h and methane_concentration must be provided together."
+        )
+    if flare_volume is not None and methane is not None:
+        resolved_feed = estimate_ch4_feed_kmol_per_h(flare_volume, methane)
+    elif ch4_feed_kmol_per_h is not None:
+        resolved_feed = ch4_feed_kmol_per_h
+    else:
+        raise TeaInputError(
+            "Provide ch4_feed_kmol_per_h or both flare_volume_nm3_per_h and "
+            "methane_concentration."
+        )
+
+    if capacity_kmol_per_h is not None:
+        resolved_capex = estimate_capex_usd(
+            capacity_kmol_per_h,
+            DEFAULT_LOCATION_FACTOR if location_factor is None else location_factor,
+        )
+    elif capex_usd is not None:
+        resolved_capex = capex_usd
+    else:
+        raise TeaInputError("Provide capex_usd or capacity_kmol_per_h.")
+
+    return resolved_feed, resolved_capex
 
 
 def _validate_inputs(inputs: TeaInputs) -> None:

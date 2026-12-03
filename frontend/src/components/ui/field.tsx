@@ -10,6 +10,7 @@ interface FieldProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
   error?: string | null;
   required?: boolean;
+  placeholder?: string;
   children?: ReactNode; // For select dropdowns
 }
 
@@ -23,6 +24,7 @@ export function Field({
   onChange,
   error,
   required = true,
+  placeholder,
   children,
 }: FieldProps) {
   return (
@@ -40,6 +42,7 @@ export function Field({
           type={type}
           value={value}
           onChange={onChange}
+          placeholder={placeholder}
           aria-describedby={hint ? `${id}-hint` : undefined}
           className={`rounded-lg border px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:border-zinc-700 dark:text-white ${
             error ? 'border-red-500 focus:ring-red-500' : 'border-gray-300'

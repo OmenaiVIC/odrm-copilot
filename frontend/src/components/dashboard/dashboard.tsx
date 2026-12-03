@@ -39,7 +39,23 @@ const DEFAULT_FINANCIALS: FinancialState = {
   opex_pct_of_capex_per_year: '5.0',
   operating_hours_per_day: '24.0',
   operating_days_per_year: '330.0',
+  flare_volume_nm3_per_h: '',
+  methane_concentration: '',
+  capacity_kmol_per_h: '',
+  location_factor: '',
 };
+
+const PHYSICS_FIELDS = [
+  'flare_volume_nm3_per_h',
+  'methane_concentration',
+  'capacity_kmol_per_h',
+  'location_factor',
+] as const;
+const OPTIONAL_FINANCIAL_FIELDS = [
+  'opex_pct_of_capex_per_year',
+  'operating_hours_per_day',
+  'operating_days_per_year',
+] as const;
 
 const numberText = (value: number | null | undefined) =>
   value === null || value === undefined ? '' : String(value);
@@ -60,17 +76,21 @@ function toConditionsState(conditions: TeaRequest['conditions']): ConditionsStat
 
 function toFinancialState(assumptions: TeaRequest['assumptions']): FinancialState {
   return {
-    ch4_feed_kmol_per_h: String(assumptions.ch4_feed_kmol_per_h),
+    ch4_feed_kmol_per_h: numberText(assumptions.ch4_feed_kmol_per_h),
     natural_gas_price_usd_per_mmbtu: String(assumptions.natural_gas_price_usd_per_mmbtu),
     syngas_price_usd_per_kmol: String(assumptions.syngas_price_usd_per_kmol),
     carbon_credit_price_usd_per_tonne_co2e: String(
       assumptions.carbon_credit_price_usd_per_tonne_co2e,
     ),
     co2_utilization_fraction: String(assumptions.co2_utilization_fraction),
-    capex_usd: String(assumptions.capex_usd),
+    capex_usd: numberText(assumptions.capex_usd),
     opex_pct_of_capex_per_year: numberText(assumptions.opex_pct_of_capex_per_year),
     operating_hours_per_day: numberText(assumptions.operating_hours_per_day),
     operating_days_per_year: numberText(assumptions.operating_days_per_year),
+    flare_volume_nm3_per_h: numberText(assumptions.flare_volume_nm3_per_h),
+    methane_concentration: numberText(assumptions.methane_concentration),
+    capacity_kmol_per_h: numberText(assumptions.capacity_kmol_per_h),
+    location_factor: numberText(assumptions.location_factor),
   };
 }
 
@@ -141,6 +161,10 @@ export function Dashboard() {
       carbon_credit_price_usd_per_tonne_co2e: '28.50',
       capex_usd: '6500000',
       opex_pct_of_capex_per_year: '7.5',
+      flare_volume_nm3_per_h: '',
+      methane_concentration: '',
+      capacity_kmol_per_h: '',
+      location_factor: '',
     }));
     setErrors({});
     setHasEditedPrices(true);
@@ -162,6 +186,10 @@ export function Dashboard() {
       ...prev,
       ch4_feed_kmol_per_h: hotspot.financials.feed_rate,
       capex_usd: hotspot.financials.capex,
+      flare_volume_nm3_per_h: '',
+      methane_concentration: '',
+      capacity_kmol_per_h: '',
+      location_factor: '',
     }));
     setErrors({});
   };
@@ -185,9 +213,31 @@ export function Dashboard() {
     }
 
     // Validate Financials
+    const filled = (field: keyof FinancialState) => (financials[field] ?? '').trim() !== '';
+    const hasFlareVolume = filled('flare_volume_nm3_per_h');
+    const hasMethaneConcentration = filled('methane_concentration');
+    const hasCapacity = filled('capacity_kmol_per_h');
+    const hasFeedEstimate = hasFlareVolume && hasMethaneConcentration;
+
+    if (hasFlareVolume !== hasMethaneConcentration) {
+      newErrors[hasFlareVolume ? 'methane_concentration' : 'flare_volume_nm3_per_h'] =
+        'Provide both flare volume and methane concentration';
+    }
+    if (!hasFeedEstimate && !filled('ch4_feed_kmol_per_h')) {
+      newErrors.ch4_feed_kmol_per_h =
+        'Provide a methane feed rate or both flare volume and methane concentration';
+    }
+    if (!hasCapacity && !filled('capex_usd')) {
+      newErrors.capex_usd = 'Provide an upfront investment or a nameplate capacity';
+    }
+
     const finParsed: Record<string, number> = {};
     for (const [key, val] of Object.entries(financials)) {
-      const isOptional = ['opex_pct_of_capex_per_year', 'operating_hours_per_day', 'operating_days_per_year'].includes(key);
+      const isOptional =
+        (OPTIONAL_FINANCIAL_FIELDS as readonly string[]).includes(key) ||
+        (PHYSICS_FIELDS as readonly string[]).includes(key) ||
+        (key === 'ch4_feed_kmol_per_h' && hasFeedEstimate) ||
+        (key === 'capex_usd' && hasCapacity);
       const { parsed, error } = validateNumber(val, key as keyof typeof BOUNDS, isOptional);
       if (error) newErrors[key] = error;
       if (parsed !== null) finParsed[key] = parsed;

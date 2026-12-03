@@ -28,6 +28,28 @@ describe('FinancialFields', () => {
     expect(screen.getByLabelText(/Environmental Revenue Price/i)).toHaveValue(28.5);
   });
 
+  it('shows read-only estimates from physics inputs', () => {
+    render(
+      <FinancialFields
+        state={{
+          ...defaultState,
+          flare_volume_nm3_per_h: '1000',
+          methane_concentration: '0.5',
+          capacity_kmol_per_h: '50',
+        }}
+        onChange={vi.fn()}
+        errors={{}}
+      />,
+    );
+
+    expect(screen.getByLabelText(/Flare Volume/i)).toHaveValue(1000);
+    expect(screen.getByLabelText(/Methane Concentration/i)).toHaveValue(0.5);
+    expect(screen.getByLabelText(/Nameplate Capacity/i)).toHaveValue(50);
+    expect(screen.getByText(/Engineer's Feed Rate Estimate/i)).toBeInTheDocument();
+    expect(screen.getByText('22.31 kmol/h')).toBeInTheDocument();
+    expect(screen.getByText('$5,000,000')).toBeInTheDocument();
+  });
+
   it('triggers onChange when editing a market price', () => {
     const onChange = vi.fn();
     render(<FinancialFields state={defaultState} onChange={onChange} errors={{}} />);

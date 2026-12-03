@@ -16,6 +16,10 @@ export const BOUNDS = {
   opex_pct_of_capex_per_year: { min: 0, max: 100 },
   operating_hours_per_day: { min: 0.0001, max: 24 },
   operating_days_per_year: { min: 0.0001, max: 365 },
+  flare_volume_nm3_per_h: { min: 0.0001, max: 100000000 },
+  methane_concentration: { min: 0.0001, max: 1 },
+  capacity_kmol_per_h: { min: 0.0001, max: 1000000 },
+  location_factor: { min: 0.0001, max: 10 },
 };
 
 export function validateNumber(

@@ -134,6 +134,12 @@ The `/api/v1/tea` endpoint combines the surrogate AI predictions with a determin
 }
 ```
 
+Alternatively, replace `ch4_feed_kmol_per_h` and `capex_usd` with physics-based inputs:
+`flare_volume_nm3_per_h` (Nm3/h), `methane_concentration` (fraction 0-1), and
+`capacity_kmol_per_h`, plus an optional `location_factor` (default 1.0). The service
+derives the feed rate and estimates CAPEX with the Six-Tenths Rule; physics inputs take
+precedence over manual overrides.
+
 ### Engineering Defaults
 If omitted, the engine assumes:
 *   `operating_hours_per_day`: 24.0

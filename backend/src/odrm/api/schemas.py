@@ -49,17 +49,21 @@ class MarketPricesResponse(BaseModel):
 class TeaAssumptions(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
-    ch4_feed_kmol_per_h: float = Field(gt=0, le=1_000_000)
+    ch4_feed_kmol_per_h: float | None = Field(default=None, gt=0, le=1_000_000)
     natural_gas_price_usd_per_mmbtu: float = Field(ge=0, le=1_000)
     syngas_price_usd_per_kmol: float = Field(ge=0, le=1_000_000)
     carbon_credit_price_usd_per_tonne_co2e: float = Field(ge=0, le=100_000)
     co2_utilization_fraction: float = Field(default=DEFAULT_CO2_UTILIZATION_FRACTION, ge=0, le=1)
-    capex_usd: float = Field(gt=0, le=1e12)
+    capex_usd: float | None = Field(default=None, gt=0, le=1e12)
     opex_pct_of_capex_per_year: float = Field(
         default=DEFAULT_OPEX_PCT_OF_CAPEX_PER_YEAR, ge=0, le=100
     )
     operating_hours_per_day: float = Field(default=DEFAULT_OPERATING_HOURS_PER_DAY, gt=0, le=24)
     operating_days_per_year: float = Field(default=DEFAULT_OPERATING_DAYS_PER_YEAR, gt=0, le=365)
+    flare_volume_nm3_per_h: float | None = Field(default=None, gt=0, le=100_000_000)
+    methane_concentration: float | None = Field(default=None, gt=0, le=1)
+    capacity_kmol_per_h: float | None = Field(default=None, gt=0, le=1_000_000)
+    location_factor: float | None = Field(default=None, gt=0, le=10)
 
 
 class TeaRequest(BaseModel):

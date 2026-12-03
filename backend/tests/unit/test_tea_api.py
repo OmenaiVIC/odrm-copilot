@@ -102,6 +102,40 @@ def test_tea_endpoint_success(tea_client: TestClient) -> None:
     assert financials["currency"] == "USD"
 
 
+def test_tea_endpoint_accepts_physics_based_assumptions(tea_client: TestClient) -> None:
+    payload = tea_payload()
+    assumptions = payload["assumptions"]
+    assumptions.pop("ch4_feed_kmol_per_h")
+    assumptions.pop("capex_usd")
+    assumptions.update(
+        {
+            "flare_volume_nm3_per_h": 1000.0,
+            "methane_concentration": 0.5,
+            "capacity_kmol_per_h": 50.0,
+        }
+    )
+
+    response = tea_client.post("/api/v1/tea", json=payload)
+
+    assert response.status_code == 200
+    feed_rate = 500.0 / 22.414
+    financials = response.json()["financials"]
+    assert financials["feed_cost_usd_per_day"] == pytest.approx(
+        feed_rate * 24.0 * 3.0 * 0.7603, rel=1e-4
+    )
+    assert financials["opex_usd_per_day"] == pytest.approx(5_000_000.0 * 0.05 / 330.0, rel=1e-4)
+
+
+def test_tea_endpoint_requires_a_feed_and_capex_source(tea_client: TestClient) -> None:
+    payload = tea_payload()
+    payload["assumptions"].pop("ch4_feed_kmol_per_h")
+    payload["assumptions"].pop("capex_usd")
+
+    response = tea_client.post("/api/v1/tea", json=payload)
+
+    assert response.status_code == 422
+
+
 def test_invalid_conditions_return_422(tea_client: TestClient) -> None:
     payload = tea_payload()
     payload["conditions"]["temperature_c"] = 1200.0

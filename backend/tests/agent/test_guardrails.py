@@ -145,6 +145,36 @@ def test_missing_required_condition_reports_paths() -> None:
     )
 
 
+def test_physics_inputs_replace_manual_feed_and_capex() -> None:
+    payload = valid_payload()
+    payload["assumptions"].pop("ch4_feed_kmol_per_h")
+    payload["assumptions"].pop("capex_usd")
+    payload["assumptions"].update(
+        {
+            "flare_volume_nm3_per_h": 1000.0,
+            "methane_concentration": 0.5,
+            "capacity_kmol_per_h": 50.0,
+        }
+    )
+
+    request = validate_tea_request(payload)
+
+    assert request.assumptions.ch4_feed_kmol_per_h is None
+    assert request.assumptions.capex_usd is None
+    assert request.assumptions.flare_volume_nm3_per_h == 1000.0
+
+
+def test_partial_physics_inputs_report_the_missing_partner() -> None:
+    payload = valid_payload()
+    payload["assumptions"].pop("ch4_feed_kmol_per_h")
+    payload["assumptions"]["flare_volume_nm3_per_h"] = 1000.0
+
+    error = violation_for(payload)
+
+    assert error.code == "MISSING_ARGUMENTS"
+    assert error.missing_fields == ("assumptions.methane_concentration",)
+
+
 def test_extra_fields_are_rejected() -> None:
     payload = valid_payload()
     payload["conditions"]["magic"] = 1.0

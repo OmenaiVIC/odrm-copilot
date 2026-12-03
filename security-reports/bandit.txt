@@ -1,0 +1,139 @@
+Run started:2026-12-03 11:43:40.391935+00:00
+
+Test results:
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'odrm-dummy-password-for-timing-equalization'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: backend\src\odrm\auth\passwords.py:4:18
+3	
+4	_DUMMY_PASSWORD = "odrm-dummy-password-for-timing-equalization"
+5	
+
+--------------------------------------------------
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: ''
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: backend\src\odrm\auth\service.py:82:15
+81	            email=self._settings.demo_user_email,
+82	            password_hash="",
+83	            role="demo_reviewer",
+84	            is_active=True,
+85	        )
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'dev-only-insecure-jwt-secret-change-me'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: backend\src\odrm\core\config.py:7:26
+6	
+7	_DEVELOPMENT_JWT_SECRET = "dev-only-insecure-jwt-secret-change-me"
+8	_PRODUCTION_ENVS = {"staging", "production", "prod"}
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: backend\src\odrm\evidence\anchor.py:4:0
+3	import re
+4	import subprocess
+5	from collections.abc import Callable
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: backend\src\odrm\evidence\anchor.py:39:16
+38	def _run_stellar_command(command: list[str]) -> CommandResult:
+39	    completed = subprocess.run(
+40	        command,
+41	        capture_output=True,
+42	        text=True,
+43	        check=False,
+44	        timeout=120,
+45	    )
+46	    return CommandResult(
+
+--------------------------------------------------
+>> Issue: [B104:hardcoded_bind_all_interfaces] Possible binding to all interfaces.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-605 (https://cwe.mitre.org/data/definitions/605.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b104_hardcoded_bind_all_interfaces.html
+   Location: backend\src\odrm\main.py:194:38
+193	
+194	    uvicorn.run("odrm.main:app", host="0.0.0.0", port=8000)
+195	
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: backend\src\odrm\ml\train.py:2:0
+1	import datetime
+2	import subprocess
+3	from pathlib import Path
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: backend\src\odrm\ml\train.py:24:15
+23	    try:
+24	        return subprocess.check_output(["git", "rev-parse", "HEAD"]).decode("ascii").strip()
+25	    except Exception:
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: backend\src\odrm\ml\train.py:24:15
+23	    try:
+24	        return subprocess.check_output(["git", "rev-parse", "HEAD"]).decode("ascii").strip()
+25	    except Exception:
+
+--------------------------------------------------
+>> Issue: [B406:blacklist] Using escape to parse untrusted XML data is known to be vulnerable to XML attacks. Replace escape with the equivalent defusedxml package, or make sure defusedxml.defuse_stdlib() is called.
+   Severity: Low   Confidence: High
+   CWE: CWE-20 (https://cwe.mitre.org/data/definitions/20.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b406-import-xml-sax
+   Location: backend\src\odrm\reporting\content.py:9:0
+8	from typing import Any
+9	from xml.sax.saxutils import escape
+10	
+
+--------------------------------------------------
+>> Issue: [B406:blacklist] Using escape to parse untrusted XML data is known to be vulnerable to XML attacks. Replace escape with the equivalent defusedxml package, or make sure defusedxml.defuse_stdlib() is called.
+   Severity: Low   Confidence: High
+   CWE: CWE-20 (https://cwe.mitre.org/data/definitions/20.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b406-import-xml-sax
+   Location: backend\src\odrm\reporting\pdf.py:11:0
+10	from urllib.parse import quote
+11	from xml.sax.saxutils import escape
+12	
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 6067
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 10
+		Medium: 1
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 4
+		High: 7
+Files skipped (0):

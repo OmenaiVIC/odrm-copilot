@@ -17,11 +17,17 @@ _CONDITION_REQUIRED = tuple(
     field for field in _CONDITION_FIELDS if field not in _CONDITION_OPTIONAL
 )
 _ASSUMPTION_REQUIRED = (
-    "ch4_feed_kmol_per_h",
     "natural_gas_price_usd_per_mmbtu",
     "syngas_price_usd_per_kmol",
     "carbon_credit_price_usd_per_tonne_co2e",
+)
+_ASSUMPTION_OPTIONAL = (
+    "ch4_feed_kmol_per_h",
     "capex_usd",
+    "flare_volume_nm3_per_h",
+    "methane_concentration",
+    "capacity_kmol_per_h",
+    "location_factor",
 )
 _NUMERIC_CONDITIONS = tuple(field for field in _CONDITION_FIELDS if field != "catalyst")
 _CATALYSTS = ENUMS["catalyst"]
@@ -123,6 +129,10 @@ def _missing(paths: Sequence[str]) -> NoReturn:
     )
 
 
+def _provided(values: Mapping[str, Any], name: str) -> bool:
+    return name in values and values[name] is not None
+
+
 def _check_mapping(value: Any, field: str) -> Mapping[str, Any]:
     if not isinstance(value, dict):
         _invalid(field, f"{field} must be an object.")
@@ -203,6 +213,22 @@ def validate_tea_request(payload: Any) -> TeaRequest:
         *(f"conditions.{name}" for name in _CONDITION_REQUIRED if name not in conditions),
         *(f"assumptions.{name}" for name in _ASSUMPTION_REQUIRED if name not in assumptions),
     ]
+    has_flare_volume = _provided(assumptions, "flare_volume_nm3_per_h")
+    has_methane_concentration = _provided(assumptions, "methane_concentration")
+    if has_flare_volume != has_methane_concentration:
+        missing.append(
+            "assumptions.methane_concentration"
+            if has_flare_volume
+            else "assumptions.flare_volume_nm3_per_h"
+        )
+    elif not _provided(assumptions, "ch4_feed_kmol_per_h") and not (
+        has_flare_volume and has_methane_concentration
+    ):
+        missing.append("assumptions.ch4_feed_kmol_per_h")
+    if not _provided(assumptions, "capex_usd") and not _provided(
+        assumptions, "capacity_kmol_per_h"
+    ):
+        missing.append("assumptions.capex_usd")
     if missing:
         _missing(missing)
 
@@ -230,6 +256,8 @@ def validate_tea_request(payload: Any) -> TeaRequest:
 
     for name in _ASSUMPTION_FIELDS:
         if name not in assumptions:
+            continue
+        if assumptions[name] is None and name in _ASSUMPTION_OPTIONAL:
             continue
         numeric = _numeric_value(assumptions[name], f"assumptions.{name}")
         _check_assumption_bounds(name, numeric)

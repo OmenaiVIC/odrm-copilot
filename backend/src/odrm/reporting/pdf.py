@@ -4,8 +4,7 @@ import hashlib
 import io
 import json
 import textwrap
-from datetime import datetime, timezone
-
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import quote
 from xml.sax.saxutils import escape
@@ -24,6 +23,7 @@ from reportlab.platypus import (
     XPreformatted,
 )
 
+from odrm.domain.tea import resolve_tea_economics
 from odrm.reporting.content import (
     CURRENCY,
     SCHEMA_VERSION,
@@ -59,7 +59,7 @@ def _get_blockchain_anchor(screening_hash: str) -> dict[str, str]:
         "contract_id": _STELLAR_CONTRACT_ID,
         "screening_hash": screening_hash,
         "onchain_leaf": onchain_leaf,
-        "anchored_at": datetime.now(timezone.utc).isoformat(),
+        "anchored_at": datetime.now(UTC).isoformat(),
         "verification_guide": (
             "1. Recompute SHA-256 of canonical JSON -> screening_hash. "
             "2. Compute SHA-256(LEAF_PREFIX || screening_hash) -> onchain_leaf. "
@@ -576,9 +576,17 @@ def _build_story(
     story.append(_table(financial_rows, [_CONTENT_WIDTH * 0.45, _CONTENT_WIDTH * 0.55]))
 
     story.extend(_section("Assumptions Used", styles))
+    effective_feed_kmol_per_h, effective_capex_usd = resolve_tea_economics(
+        ch4_feed_kmol_per_h=assumptions.ch4_feed_kmol_per_h,
+        capex_usd=assumptions.capex_usd,
+        flare_volume_nm3_per_h=assumptions.flare_volume_nm3_per_h,
+        methane_concentration=assumptions.methane_concentration,
+        capacity_kmol_per_h=assumptions.capacity_kmol_per_h,
+        location_factor=assumptions.location_factor,
+    )
     assumption_rows: list[list[Any]] = [
         [_cell("Assumption", styles["cell_header"]), _cell("Value", styles["cell_header"])],
-        [_cell("Methane Feed Rate", styles["cell"]), _cell(f"{assumptions.ch4_feed_kmol_per_h:,.2f} kmol/h", styles["cell"])],
+        [_cell("Methane Feed Rate", styles["cell"]), _cell(f"{effective_feed_kmol_per_h:,.2f} kmol/h", styles["cell"])],
         [
             _cell("Natural Gas Price", styles["cell"]),
             _cell(f"{_usd(assumptions.natural_gas_price_usd_per_mmbtu)} / MMBtu", styles["cell"]),
@@ -595,7 +603,7 @@ def _build_story(
             _cell("CO2 Capture Target", styles["cell"]),
             _cell(f"{assumptions.co2_utilization_fraction * 100:.2f}%", styles["cell"]),
         ],
-        [_cell("Upfront Investment", styles["cell"]), _cell(_usd(assumptions.capex_usd), styles["cell"])],
+        [_cell("Upfront Investment", styles["cell"]), _cell(_usd(effective_capex_usd), styles["cell"])],
         [
             _cell("Operating Costs", styles["cell"]),
             _cell(f"{assumptions.opex_pct_of_capex_per_year:.2f}% of upfront investment / year", styles["cell"]),

@@ -55,14 +55,14 @@ Before calling the tool, ensure the user has provided:
 - `catalyst` (Ni/Al2O3, Ni-MgO, Rh, Pt, none, other)
 
 **Economic assumptions**:
-- `ch4_feed_kmol_per_h`
-- `natural_gas_price_usd_per_mmbtu`
-- `syngas_price_usd_per_kmol`
-- `carbon_credit_price_usd_per_tonne_co2e`
-- `capex_usd`
+- Market prices: `natural_gas_price_usd_per_mmbtu`, `syngas_price_usd_per_kmol`, `carbon_credit_price_usd_per_tonne_co2e`
+- Feed rate and upfront investment, either:
+  - Physics-based: `flare_volume_nm3_per_h`, `methane_concentration` (fraction 0-1), `capacity_kmol_per_h`, and optional `location_factor`; the service derives `ch4_feed_kmol_per_h` and `capex_usd`
+  - Or expert override: `ch4_feed_kmol_per_h` and `capex_usd` directly
 
 # MISSING INFORMATION
 - If a required value is missing, **ask for it explicitly**. Do **not** guess or assume defaults for required fields.
+- For feed rate and upfront investment, ask for either the physics inputs or the expert override pair; physics inputs take precedence when complete.
 - Optional fields (`co2_utilization_fraction`, `opex_pct_of_capex_per_year`, `operating_hours_per_day`, `operating_days_per_year`) may use the service defaults.
 
 # OUTPUT FORMATTING

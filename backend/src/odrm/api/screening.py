@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from odrm.api.schemas import TeaFinancials, TeaRequest, TeaResponse
-from odrm.domain.tea import TeaInputs, TeaResult, calculate_tea
+from odrm.domain.tea import TeaInputs, TeaResult, calculate_tea, resolve_tea_economics
 from odrm.services.prediction import predict_surrogates
 
 
@@ -39,16 +39,24 @@ def build_tea_response(
     versions: Mapping[str, str],
 ) -> TeaResponse:
     assumptions = request.assumptions
+    ch4_feed_kmol_per_h, capex_usd = resolve_tea_economics(
+        ch4_feed_kmol_per_h=assumptions.ch4_feed_kmol_per_h,
+        capex_usd=assumptions.capex_usd,
+        flare_volume_nm3_per_h=assumptions.flare_volume_nm3_per_h,
+        methane_concentration=assumptions.methane_concentration,
+        capacity_kmol_per_h=assumptions.capacity_kmol_per_h,
+        location_factor=assumptions.location_factor,
+    )
     inputs = TeaInputs(
         syngas_yield_mol_per_mol_ch4=predictions["syngas_yield_mol_per_mol_ch4"],
-        ch4_feed_kmol_per_h=assumptions.ch4_feed_kmol_per_h,
+        ch4_feed_kmol_per_h=ch4_feed_kmol_per_h,
         co2_ch4_ratio=request.conditions.co2_ch4_ratio,
         natural_gas_price_usd_per_mmbtu=assumptions.natural_gas_price_usd_per_mmbtu,
         syngas_price_usd_per_kmol=assumptions.syngas_price_usd_per_kmol,
         carbon_credit_price_usd_per_tonne_co2e=(
             assumptions.carbon_credit_price_usd_per_tonne_co2e
         ),
-        capex_usd=assumptions.capex_usd,
+        capex_usd=capex_usd,
         co2_utilization_fraction=assumptions.co2_utilization_fraction,
         opex_pct_of_capex_per_year=assumptions.opex_pct_of_capex_per_year,
         operating_hours_per_day=assumptions.operating_hours_per_day,

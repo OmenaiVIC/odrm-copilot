@@ -23,15 +23,19 @@ export interface PredictRequest {
 }
 
 export interface TeaAssumptions {
-  ch4_feed_kmol_per_h: number;
+  ch4_feed_kmol_per_h?: number | null;
   natural_gas_price_usd_per_mmbtu: number;
   syngas_price_usd_per_kmol: number;
   carbon_credit_price_usd_per_tonne_co2e: number;
   co2_utilization_fraction: number;
-  capex_usd: number;
+  capex_usd?: number | null;
   opex_pct_of_capex_per_year?: number;
   operating_hours_per_day?: number;
   operating_days_per_year?: number;
+  flare_volume_nm3_per_h?: number | null;
+  methane_concentration?: number | null;
+  capacity_kmol_per_h?: number | null;
+  location_factor?: number | null;
 }
 
 export interface TeaRequest {

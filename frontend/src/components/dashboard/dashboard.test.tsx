@@ -447,6 +447,95 @@ describe('Dashboard', () => {
     });
   });
 
+  it('submits physics-based inputs without manual feed or capex', async () => {
+    renderWithProviders(<Dashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByText('1. Reactor Conditions')).toBeInTheDocument();
+    });
+
+    vi.mocked(fetch).mockImplementation((input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/auth/me')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({ id: '1', email: 'test@example.com', role: 'commercial' }),
+        } as Response);
+      }
+      if (url.includes('/tea')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            predictions: { ch4_conversion: 0.85, syngas_yield_mol_per_mol_ch4: 2.41 },
+            model_versions: { ch4_conversion: 'v1', syngas_yield_mol_per_mol_ch4: 'v1' },
+            financials: {
+              syngas_kmol_per_day: 100,
+              syngas_nm3_per_day: 100,
+              syngas_revenue_usd_per_day: 100,
+              co2_consumed_tonnes_per_day: 10,
+              carbon_credit_value_usd_per_day: 100,
+              total_revenue_usd_per_day: 200,
+              feed_cost_usd_per_day: 50,
+              opex_usd_per_day: 10,
+              net_cash_flow_usd_per_day: 140,
+              annual_net_cash_flow_usd: 46200,
+              roi_pct: 15,
+              payback_years: 2.0,
+              currency: 'USD',
+            },
+            warnings: [],
+          }),
+        } as Response);
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          natural_gas_price_usd_per_mmbtu: 3.25,
+          syngas_price_usd_per_kmol: 4.1,
+          carbon_credit_price_usd_per_tonne_co2e: 28.5,
+          currency: 'USD',
+          source: 'mock-fixture-v1',
+          is_mock: true,
+          as_of: '2026-11-04T12:00:00Z',
+          cached: false,
+          cache_ttl_seconds: 86400,
+        }),
+      } as Response);
+    });
+
+    fireEvent.change(screen.getByLabelText(/Methane Feed Rate/i), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText(/Upfront Investment/i), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText(/Flare Volume/i), { target: { value: '1000' } });
+    fireEvent.change(screen.getByLabelText(/Methane Concentration/i), {
+      target: { value: '0.5' },
+    });
+    fireEvent.change(screen.getByLabelText(/Nameplate Capacity/i), { target: { value: '50' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /Run Screening/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('85.00%')).toBeInTheDocument();
+    });
+
+    const teaCall = vi
+      .mocked(fetch)
+      .mock.calls.find(([input]) => String(input).includes('/tea'));
+    expect(teaCall).toBeDefined();
+    const body = JSON.parse(String(teaCall?.[1]?.body)) as {
+      assumptions: Record<string, unknown>;
+    };
+    expect(body.assumptions).toMatchObject({
+      flare_volume_nm3_per_h: 1000,
+      methane_concentration: 0.5,
+      capacity_kmol_per_h: 50,
+    });
+    expect(body.assumptions).not.toHaveProperty('ch4_feed_kmol_per_h');
+    expect(body.assumptions).not.toHaveProperty('capex_usd');
+  });
+
   it('default form produces realistic ROI and payback on first run', async () => {
     renderWithProviders(<Dashboard />);
 

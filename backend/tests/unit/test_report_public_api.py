@@ -69,7 +69,16 @@ def test_report_is_persisted_and_public_json_is_verifiable(
     assert SHA256_PATTERN.fullmatch(body["screening_hash"])
     assert SHA256_PATTERN.fullmatch(body["merkle_root"])
     assert body["merkle_root"] == merkle_root([body["screening_hash"]])
-    assert body["request"] == report_payload()
+    expected_request = report_payload()
+    expected_request["assumptions"].update(
+        {
+            "flare_volume_nm3_per_h": None,
+            "methane_concentration": None,
+            "capacity_kmol_per_h": None,
+            "location_factor": None,
+        }
+    )
+    assert body["request"] == expected_request
     assert hashlib.sha256(
         body["canonical_payload"].encode("utf-8")
     ).hexdigest() == body["sha256"]

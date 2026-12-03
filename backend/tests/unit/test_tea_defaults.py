@@ -23,6 +23,10 @@ def test_provenance_covers_every_default() -> None:
         "DEFAULT_OPERATING_DAYS_PER_YEAR",
         "DEFAULT_OPEX_PCT_OF_CAPEX_PER_YEAR",
         "DEFAULT_CO2_UTILIZATION_FRACTION",
+        "DEFAULT_BASE_CAPEX_USD",
+        "DEFAULT_BASE_CAPACITY_KMOL_PER_H",
+        "DEFAULT_CAPEX_SCALING_EXPONENT",
+        "DEFAULT_LOCATION_FACTOR",
     }
     assert all(text.strip() for text in ENGINEERING_DEFAULT_PROVENANCE.values())
 
