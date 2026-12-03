@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   getMarketPrices,
+  getDetectionHotspots,
+  getHotspotDetails,
   getDemoScreenings,
   postChat,
   postDemoLogin,
@@ -31,6 +33,43 @@ describe('API Client', () => {
     const result = await getMarketPrices();
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining('/market-prices'),
+      expect.objectContaining({ method: 'GET' })
+    );
+    expect(result).toEqual(mockData);
+  });
+
+  it('getDetectionHotspots reads the detection endpoint', async () => {
+    const mockData = [{ id: 'mock-nogiet-001' }];
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => mockData,
+    } as Response);
+
+    const result = await getDetectionHotspots();
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/detection/hotspots'),
+      expect.objectContaining({ method: 'GET' })
+    );
+    expect(result).toEqual(mockData);
+  });
+
+  it('getHotspotDetails includes the validated financial profile', async () => {
+    const mockData = {
+      id: 'mock-nogiet-001',
+      financials: { feed_rate: '57.19', capex: '5500000' },
+    };
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => mockData,
+    } as Response);
+
+    const result = await getHotspotDetails('mock-nogiet-001');
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/detection/hotspots/mock-nogiet-001'),
       expect.objectContaining({ method: 'GET' })
     );
     expect(result).toEqual(mockData);

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { DetectionPanel } from './detection-panel';
+import type { MapHotspot } from './map-hotspot';
 
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }: { children: ReactNode }) => (
@@ -56,13 +57,19 @@ const HOTSPOTS = [
   },
 ];
 
-function renderPanel(onRunFeasibility?: () => void) {
+function renderPanel(
+  onRunFeasibility?: () => void,
+  onSelectHotspot?: (hotspot: MapHotspot) => void,
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <DetectionPanel onRunFeasibility={onRunFeasibility} />
+      <DetectionPanel
+        onRunFeasibility={onRunFeasibility}
+        onSelectHotspot={onSelectHotspot}
+      />
     </QueryClientProvider>,
   );
 }
@@ -142,6 +149,21 @@ describe('DetectionPanel', () => {
     expect(markers[1]).toHaveAttribute('data-lat', '4.8167');
     expect(markers[1]).toHaveAttribute('data-lng', '7.0333');
     expect(markers[1]).toHaveAttribute('data-color', '#0f766e');
+  });
+
+  it('notifies the dashboard with the validated financial profile on selection', async () => {
+    const onSelectHotspot = vi.fn();
+    renderPanel(undefined, onSelectHotspot);
+
+    await screen.findAllByText('mock-nogiet-001');
+    fireEvent.click(screen.getAllByTestId('map-marker')[0]);
+
+    expect(onSelectHotspot).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'mock-nogiet-001',
+        financials: { feed_rate: '57.19', capex: '5500000' },
+      }),
+    );
   });
 
   it('opens a plain-English site drawer and triggers the feasibility CTA', async () => {

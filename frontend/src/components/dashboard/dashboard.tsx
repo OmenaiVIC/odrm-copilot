@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useMarketPrices } from '@/hooks/use-market-prices';
 import { postTea } from '@/lib/api';
 import { DetectionPanel } from '@/components/detection/detection-panel';
+import type { MapHotspot } from '@/components/detection/map-hotspot';
 import { ConditionsFields, ConditionsState } from './conditions-fields';
 import { DemoHistory } from './demo-history';
 import { FinancialFields, FinancialState } from './financial-fields';
@@ -155,6 +156,16 @@ export function Dashboard() {
     teaMutation.reset();
   };
 
+  const handleSelectHotspot = (hotspot: MapHotspot) => {
+    setConditions({ ...DEFAULT_CONDITIONS });
+    setFinancials((prev) => ({
+      ...prev,
+      ch4_feed_kmol_per_h: hotspot.financials.feed_rate,
+      capex_usd: hotspot.financials.capex,
+    }));
+    setErrors({});
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
@@ -234,7 +245,10 @@ export function Dashboard() {
         </div>
       </header>
 
-      <DetectionPanel onRunFeasibility={handleRunFeasibility} />
+      <DetectionPanel
+        onRunFeasibility={handleRunFeasibility}
+        onSelectHotspot={handleSelectHotspot}
+      />
 
       <HeroKpis />
 

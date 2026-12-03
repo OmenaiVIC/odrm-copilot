@@ -7,6 +7,7 @@ import type {
   ChatMessage,
   DemoScreening,
   Hotspot,
+  HotspotDetails,
   PublicReport,
   WhitelistApplication,
   WhitelistApplicationList,
@@ -113,6 +114,17 @@ export async function getDetectionHotspots(): Promise<Hotspot[]> {
   return apiFetch<Hotspot[]>("/detection/hotspots", {
     method: "GET",
   });
+}
+
+export async function getHotspotDetails(
+  hotspotId: string,
+): Promise<HotspotDetails> {
+  return apiFetch<HotspotDetails>(
+    `/detection/hotspots/${encodeURIComponent(hotspotId)}`,
+    {
+      method: "GET",
+    },
+  );
 }
 
 export async function postTea(request: TeaRequest): Promise<TeaResponse> {

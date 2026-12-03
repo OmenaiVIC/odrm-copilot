@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useDetectionHotspots } from '@/hooks/use-detection';
+import { getHotspotDetails } from '@/lib/api';
 import type { Hotspot } from '@/lib/types';
 import { formatUsdCompact } from '@/lib/format';
 import { toMapHotspot, type MapHotspot } from './map-hotspot';
@@ -18,6 +19,7 @@ interface CopyFeedback {
 
 interface DetectionPanelProps {
   onRunFeasibility?: () => void;
+  onSelectHotspot?: (hotspot: MapHotspot) => void;
 }
 
 function formatUtc(value: string): string {
@@ -37,7 +39,10 @@ const HotspotMap = dynamic(() => import('./hotspot-map'), {
   ),
 });
 
-export function DetectionPanel({ onRunFeasibility }: DetectionPanelProps) {
+export function DetectionPanel({
+  onRunFeasibility,
+  onSelectHotspot,
+}: DetectionPanelProps) {
   const { data, isLoading, isError, refetch } = useDetectionHotspots();
   const [copyFeedback, setCopyFeedback] = useState<CopyFeedback | null>(null);
   const [selected, setSelected] = useState<MapHotspot | null>(null);
@@ -90,6 +95,34 @@ export function DetectionPanel({ onRunFeasibility }: DetectionPanelProps) {
     return copyFeedback.status === 'copied'
       ? `Copied coordinates for ${hotspot.id}`
       : `Failed to copy coordinates for ${hotspot.id}`;
+  };
+
+  const refreshHotspotFinancials = async (hotspot: MapHotspot) => {
+    try {
+      const details = await getHotspotDetails(hotspot.id);
+      if (
+        !details.financials ||
+        (details.financials.feed_rate === hotspot.financials.feed_rate &&
+          details.financials.capex === hotspot.financials.capex)
+      ) {
+        return;
+      }
+
+      const refined: MapHotspot = {
+        ...hotspot,
+        financials: details.financials,
+      };
+      setSelected((current) => (current?.id === hotspot.id ? refined : current));
+      onSelectHotspot?.(refined);
+    } catch {
+      // The locally mirrored validated profile remains in effect.
+    }
+  };
+
+  const handleSelectHotspot = (hotspot: MapHotspot) => {
+    setSelected(hotspot);
+    onSelectHotspot?.(hotspot);
+    void refreshHotspotFinancials(hotspot);
   };
 
   return (
@@ -146,7 +179,7 @@ export function DetectionPanel({ onRunFeasibility }: DetectionPanelProps) {
             {hotspots.length} detected flare site{hotspots.length === 1 ? '' : 's'}
           </p>
           <div className="mb-4">
-            <HotspotMap hotspots={mapHotspots} onSelect={setSelected} />
+            <HotspotMap hotspots={mapHotspots} onSelect={handleSelectHotspot} />
           </div>
 
           {selected && (

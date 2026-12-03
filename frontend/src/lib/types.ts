@@ -161,3 +161,12 @@ export interface Hotspot {
   detected_at: string;
   source: string;
 }
+
+export interface HotspotFinancialProfile {
+  feed_rate: string;
+  capex: string;
+}
+
+export interface HotspotDetails extends Hotspot {
+  financials: HotspotFinancialProfile;
+}

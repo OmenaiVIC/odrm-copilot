@@ -1,4 +1,4 @@
-import type { Hotspot } from '@/lib/types';
+import type { Hotspot, HotspotFinancialProfile } from '@/lib/types';
 
 export type MapHotspotStatus =
   | 'active'
@@ -23,6 +23,7 @@ export interface MapHotspot extends Hotspot {
   estimatedAnnualNetProfitUsd: number;
   estimatedCapexUsd: number;
   estimatedCo2TonnesPerYear: number;
+  financials: HotspotFinancialProfile;
 }
 
 export interface HeroKpiTotals {
@@ -97,6 +98,23 @@ const PROFILES: Record<string, MapHotspotProfile> = {
   },
 };
 
+// Validated Phase 1 profiles mirrored from
+// backend/src/odrm/core/hotspot_profiles.py so the form can be pre-filled
+// immediately, with the hotspot detail endpoint as the server source of truth.
+const FINANCIAL_PROFILES: Record<string, HotspotFinancialProfile> = {
+  '001': { feed_rate: '57.19', capex: '5500000' },
+  '002': { feed_rate: '73.83', capex: '6500000' },
+  '003': { feed_rate: '47.28', capex: '8500000' },
+  '004': { feed_rate: '60.00', capex: '6000000' },
+  '005': { feed_rate: '40.00', capex: '5000000' },
+  '006': { feed_rate: '25.00', capex: '3500000' },
+};
+
+const DEFAULT_FINANCIAL_PROFILE: HotspotFinancialProfile = {
+  feed_rate: '57.19',
+  capex: '5500000',
+};
+
 const CAR_CO2_TONNES_PER_YEAR = 4.6;
 
 function siteSuffix(id: string): string {
@@ -116,10 +134,12 @@ function fallbackProfile(hotspot: Hotspot): MapHotspotProfile {
 }
 
 export function toMapHotspot(hotspot: Hotspot): MapHotspot {
-  const profile = PROFILES[siteSuffix(hotspot.id)] ?? fallbackProfile(hotspot);
+  const suffix = siteSuffix(hotspot.id);
+  const profile = PROFILES[suffix] ?? fallbackProfile(hotspot);
   return {
     ...hotspot,
     ...profile,
+    financials: FINANCIAL_PROFILES[suffix] ?? DEFAULT_FINANCIAL_PROFILE,
     statusLabel: STATUS_LABELS[profile.status],
     color: STATUS_COLORS[profile.status],
   };

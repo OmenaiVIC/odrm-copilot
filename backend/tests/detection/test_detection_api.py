@@ -18,6 +18,14 @@ EXPECTED_FIELDS = {
     "detected_at",
     "source",
 }
+EXPECTED_FINANCIALS = {
+    "mock-nogiet-001": {"feed_rate": "57.19", "capex": "5500000"},
+    "mock-nogiet-002": {"feed_rate": "73.83", "capex": "6500000"},
+    "mock-nogiet-003": {"feed_rate": "47.28", "capex": "8500000"},
+    "mock-nogiet-004": {"feed_rate": "60.00", "capex": "6000000"},
+    "mock-nogiet-005": {"feed_rate": "40.00", "capex": "5000000"},
+    "mock-nogiet-006": {"feed_rate": "25.00", "capex": "3500000"},
+}
 
 
 def test_detection_endpoint_requires_auth(anonymous_client: Any) -> None:
@@ -85,3 +93,24 @@ def test_detection_endpoint_rejects_naive_since(client: Any) -> None:
     )
     assert response.status_code == 422
     assert response.json()["detail"]["code"] == "INVALID_DETECTION_QUERY"
+
+
+def test_detection_detail_returns_validated_financials(client: Any) -> None:
+    response = client.get(f"{HOTSPOTS_PATH}/mock-nogiet-003")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["id"] == "mock-nogiet-003"
+    assert payload["source"] == "mock_nogiet"
+    assert set(payload) == EXPECTED_FIELDS | {"financials"}
+    assert payload["financials"] == EXPECTED_FINANCIALS["mock-nogiet-003"]
+
+
+def test_detection_detail_requires_auth(anonymous_client: Any) -> None:
+    response = anonymous_client.get(f"{HOTSPOTS_PATH}/mock-nogiet-001")
+    assert response.status_code == 401
+
+
+def test_detection_detail_returns_404_for_unknown_hotspot(client: Any) -> None:
+    response = client.get(f"{HOTSPOTS_PATH}/does-not-exist")
+    assert response.status_code == 404
+    assert response.json()["detail"]["code"] == "HOTSPOT_NOT_FOUND"
