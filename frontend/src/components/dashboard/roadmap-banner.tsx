@@ -25,9 +25,9 @@ export function RoadmapBanner() {
           <span className="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20 mb-2">
             Sprint 10 (Pilot)
           </span>
-          <h4 className="font-medium text-gray-900 dark:text-white">Tamper-Proof Carbon Credits</h4>
+          <h4 className="font-medium text-gray-900 dark:text-white">Tamper-Proof Audit Trail (In Development)</h4>
           <p className="text-xs text-gray-500 mt-1">
-            Upgrade to a secure, blockchain-style audit trail. This prevents data tampering and makes your carbon credits fully bankable and verified by international ESG investors.
+            Backend capability to anchor screening evidence to the Stellar Soroban testnet via a Merkle commitment. Currently being wired into the ESG report so auditors can verify the on-chain anchor directly. Not yet a bankable or verified carbon credit.
           </p>
         </div>
       </div>

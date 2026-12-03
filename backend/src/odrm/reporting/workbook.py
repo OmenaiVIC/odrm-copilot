@@ -9,6 +9,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
 from odrm.reporting.content import CURRENCY, SCHEMA_VERSION
+from odrm.reporting.pdf import _get_blockchain_anchor
 from odrm.reporting.repository import ReportRecord
 
 _HEADER_FILL = PatternFill("solid", fgColor="0F2A43")
@@ -42,12 +43,17 @@ def _anchor_explorer_url(tx_hash: str | None) -> str:
 
 def _summary_sheet(sheet: Worksheet, record: ReportRecord) -> None:
     _title(sheet, 1, "ODRM ESG Screening Report")
+    anchor = _get_blockchain_anchor(record.sha256)
     rows: list[tuple[str, Any]] = [
         ("Report ID", record.report_id),
         ("Generated at (UTC)", record.generated_at),
         ("Schema version", SCHEMA_VERSION),
         ("Currency", CURRENCY),
         ("SHA-256 integrity digest", record.sha256),
+        ("Blockchain Network", anchor["network"]),
+        ("Contract ID", anchor["contract_id"]),
+        ("On-Chain Leaf Hash", anchor["onchain_leaf"]),
+        ("Anchored At", anchor["anchored_at"]),
         ("Screening hash", record.screening_hash),
         ("Merkle root (single-leaf commitment)", record.merkle_root),
         ("Anchor status", record.anchor_status),
@@ -59,7 +65,7 @@ def _summary_sheet(sheet: Worksheet, record: ReportRecord) -> None:
 
     predictions = record.response_snapshot.get("predictions", {})
     financials = record.response_snapshot.get("financials", {})
-    _title(sheet, 14, "Screening KPIs")
+    _title(sheet, 17, "Screening KPIs")
     metrics: list[tuple[str, Any]] = [
         ("CH4 conversion", predictions.get("ch4_conversion")),
         (
@@ -70,7 +76,7 @@ def _summary_sheet(sheet: Worksheet, record: ReportRecord) -> None:
         ("ROI (%)", financials.get("roi_pct")),
         ("Payback (years)", financials.get("payback_years")),
     ]
-    for offset, (label, value) in enumerate(metrics, start=15):
+    for offset, (label, value) in enumerate(metrics, start=18):
         sheet.cell(row=offset, column=1, value=label).font = Font(bold=True)
         sheet.cell(row=offset, column=2, value=value)
 

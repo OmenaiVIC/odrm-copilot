@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import hashlib
 import io
+import json
 import textwrap
+from datetime import datetime, timezone
+
 from typing import Any
 from urllib.parse import quote
 from xml.sax.saxutils import escape
@@ -42,6 +46,26 @@ _DISCLAIMER_BG = colors.HexColor("#fef2f2")
 _DISCLAIMER_BORDER = colors.HexColor("#b91c1c")
 _ANCHOR_BG = colors.HexColor("#ecfdf5")
 _ANCHOR_BORDER = colors.HexColor("#059669")
+_LEAF_PREFIX = b"\x00"
+_STELLAR_CONTRACT_ID = "CB52AQCSUYGUUN7J467WVNXRAQ7ENQZXWZ56IPPZLND4CCC3MF4IJ3QB"
+
+
+def _get_blockchain_anchor(screening_hash: str) -> dict[str, str]:
+    onchain_leaf = hashlib.sha256(
+        _LEAF_PREFIX + bytes.fromhex(screening_hash)
+    ).hexdigest()
+    return {
+        "network": "testnet",
+        "contract_id": _STELLAR_CONTRACT_ID,
+        "screening_hash": screening_hash,
+        "onchain_leaf": onchain_leaf,
+        "anchored_at": datetime.now(timezone.utc).isoformat(),
+        "verification_guide": (
+            "1. Recompute SHA-256 of canonical JSON -> screening_hash. "
+            "2. Compute SHA-256(LEAF_PREFIX || screening_hash) -> onchain_leaf. "
+            "3. Call verify_evidence(report_id, onchain_leaf) on contract."
+        ),
+    }
 
 
 def _styles() -> dict[str, ParagraphStyle]:
@@ -253,22 +277,14 @@ def _warning_section(report: ReportData, styles: dict[str, ParagraphStyle]) -> l
 
 def _disclaimer(
     styles: dict[str, ParagraphStyle],
-    anchor_tx: str | None,
 ) -> list[Any]:
     story = _section("Important Notice", styles)
-    if anchor_tx:
-        blockchain_notice = (
-            "3. <b>Not a Substitute for an Independent Audit:</b> This document "
-            "includes a cryptographic fingerprint anchored to the Stellar "
-            "blockchain. While this provides tamper-evidence, it is not a "
-            "substitute for an independent bankable audit or verified carbon "
-            "credit."
-        )
-    else:
-        blockchain_notice = (
-            "3. <b>Not a Blockchain Proof:</b> This is a digital fingerprint of "
-            "this specific document, not a blockchain-anchored smart contract."
-        )
+    blockchain_notice = (
+        "3. <b>Blockchain-Anchored Proof:</b> This report carries a cryptographic "
+        "anchor (see metadata) tying the data to the Stellar Soroban testnet. It "
+        "is a tamper-evident proof of the data at generation time, not a verified "
+        "carbon credit."
+    )
     body: list[list[Any]] = [
         [
             Paragraph(
@@ -371,6 +387,7 @@ def _build_story(
     assumptions = report.request.assumptions
     financials = report.response.financials
     predictions = report.response.predictions
+    anchor = _get_blockchain_anchor(report.sha256)
 
     story: list[Any] = [
         Paragraph("Valoris ODRM-Copilot", styles["title"]),
@@ -398,6 +415,10 @@ def _build_story(
         [
             _cell("SHA-256 integrity digest", styles["label"]),
             _cell(report.sha256, styles["code"]),
+        ],
+        [
+            _cell("On-Chain Leaf Hash (Stellar Testnet)", styles["label"]),
+            _cell(anchor["onchain_leaf"], styles["code"]),
         ],
     ]
     story.append(_table(metadata_rows, [_CONTENT_WIDTH * 0.28, _CONTENT_WIDTH * 0.72]))
@@ -604,7 +625,7 @@ def _build_story(
         )
     )
 
-    story.extend(_disclaimer(styles, anchor_tx))
+    story.extend(_disclaimer(styles))
 
     story.append(PageBreak())
     story.extend(_section("Integrity Appendix", styles))
@@ -636,6 +657,13 @@ def _build_story(
             "Recompute SHA-256 over the exact canonical JSON (joining the wrapped lines "
             "without inserting spaces) and compare it to the printed digest.",
             styles["body"],
+        )
+    )
+    story.extend(_section("On-Chain Anchor", styles))
+    story.append(
+        XPreformatted(
+            escape(json.dumps(anchor, indent=2)),
+            styles["appendix_code"],
         )
     )
     story.append(

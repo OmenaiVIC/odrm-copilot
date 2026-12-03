@@ -134,7 +134,8 @@ def test_pdf_preserves_legal_limitations() -> None:
 
     assert "Not a Bankable Audit" in text
     assert "Not a Verified Carbon Credit" in text
-    assert "Not a Blockchain Proof" in text
+    assert "Blockchain-Anchored Proof" in text
+    assert "Not a Blockchain Proof" not in text
     assert "Verified on Stellar" not in text
 
 
@@ -147,18 +148,12 @@ def test_pdf_shows_stellar_expert_link_when_anchor_tx_is_present() -> None:
     )
 
 
-def test_pdf_updates_blockchain_disclaimer_when_anchor_tx_is_present() -> None:
+def test_pdf_states_blockchain_anchored_proof_when_anchor_tx_is_present() -> None:
     text = extract_text(render_pdf(make_report(), anchor_tx=ANCHOR_TX))
 
-    assert (
-        "This document includes a cryptographic fingerprint anchored to the "
-        "Stellar blockchain."
-    ) in text
-    assert "While this provides tamper-evidence" in text
-    assert (
-        "not a substitute for an independent bankable audit or verified "
-        "carbon credit"
-    ) in text
+    assert "Blockchain-Anchored Proof" in text
+    assert "tamper-evident proof of the data at generation time" in text
+    assert "not a verified carbon credit" in text
 
 
 def test_pdf_renders_negative_cash_flow_warning_and_unavailable_payback() -> None:
