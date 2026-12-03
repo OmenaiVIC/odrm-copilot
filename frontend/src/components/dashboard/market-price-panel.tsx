@@ -69,14 +69,23 @@ export function MarketPricePanel({
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-between gap-4 text-xs text-gray-500 dark:text-gray-400">
         <p>Source: {data.source} | As of: {new Date(data.as_of).toLocaleString()}</p>
-        <button
-          onClick={onUseMarketValues}
-          className="text-blue-600 hover:underline font-medium dark:text-blue-400"
-        >
-          Use market values
-        </button>
+        <div className="text-right">
+          <button
+            onClick={onUseMarketValues}
+            title={data.is_mock ? 'Loads the default mock market fixture.' : undefined}
+            aria-describedby={data.is_mock ? 'market-values-helper' : undefined}
+            className="text-blue-600 hover:underline font-medium dark:text-blue-400"
+          >
+            Use market values
+          </button>
+          {data.is_mock && (
+            <p id="market-values-helper" className="mt-1 text-gray-500 dark:text-gray-400">
+              Loads the default mock market fixture.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

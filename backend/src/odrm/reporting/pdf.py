@@ -627,8 +627,10 @@ def _build_story(
             "The predictions come from an AI simulation engine trained on synthetic ODRM data and "
             "provide screening-level estimates. This report is not a bankable feasibility "
             "study, an audited financial statement, or a verified carbon credit. Values "
-            "depend on the supplied assumptions and market prices at the time of input. No "
-            "warranty is provided; engineering review is required before capital commitment.",
+            "depend on the supplied assumptions and the market prices included in this report. "
+            "Market prices are sourced from a cached mock fixture for screening purposes; "
+            "live external feeds are not integrated. No warranty is provided; engineering "
+            "review is required before capital commitment.",
             styles["body"],
         )
     )

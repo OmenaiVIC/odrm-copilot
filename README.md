@@ -109,7 +109,7 @@ npm run dev
 
 The `/api/v1/tea` endpoint combines the surrogate AI predictions with a deterministic financial engine to screen the economic viability of a flare gas project.
 
-**Important:** This is a screening tool, not an investment-grade financial model. It does not account for taxes, financing, inflation, or variable OPEX. Market prices are **never** fetched from the internet; the caller must supply them.
+**Important:** This is a screening tool, not an investment-grade financial model. It does not account for taxes, financing, inflation, or variable OPEX. Market prices are supplied from a cached mock fixture for screening purposes; live external feeds are not integrated.
 
 ### Sample Request
 ```json

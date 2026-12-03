@@ -46,8 +46,14 @@ describe('MarketPricePanel', () => {
     expect(screen.getByText('$3.25')).toBeInTheDocument();
     expect(screen.getByText('$4.10')).toBeInTheDocument();
     expect(screen.getByText('$28.50')).toBeInTheDocument();
+    expect(screen.getByText('Loads the default mock market fixture.')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText(/Use market values/i));
+    const useMarketValuesButton = screen.getByRole('button', { name: /Use market values/i });
+    expect(useMarketValuesButton).toHaveAttribute(
+      'title',
+      'Loads the default mock market fixture.'
+    );
+    fireEvent.click(useMarketValuesButton);
     expect(onUseMarketValues).toHaveBeenCalled();
   });
 });

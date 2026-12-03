@@ -139,6 +139,13 @@ def test_pdf_preserves_legal_limitations() -> None:
     assert "Verified on Stellar" not in text
 
 
+def test_pdf_states_market_prices_are_mock_fixture() -> None:
+    text = extract_text(render_pdf(make_report()))
+
+    assert "cached mock fixture for screening purposes" in text
+    assert "live external feeds are not integrated" in text
+
+
 def test_pdf_shows_stellar_expert_link_when_anchor_tx_is_present() -> None:
     text = extract_text(render_pdf(make_report(), anchor_tx=ANCHOR_TX))
 
