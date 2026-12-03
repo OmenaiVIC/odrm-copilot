@@ -32,6 +32,9 @@ interface FinancialFieldsProps {
   errors: Partial<Record<keyof FinancialState, string>>;
 }
 
+const EMPTY_ESTIMATE_MESSAGE =
+  'Enter Flare Volume + Methane Concentration above to see the estimate.';
+
 export function FinancialFields({ state, onChange, errors }: FinancialFieldsProps) {
   const flareVolume = optionalNumber(state.flare_volume_nm3_per_h);
   const methaneConcentration = optionalNumber(state.methane_concentration);
@@ -71,6 +74,7 @@ export function FinancialFields({ state, onChange, errors }: FinancialFieldsProp
             onChange={(e) => onChange('methane_concentration', e.target.value)}
             error={errors.methane_concentration}
             required={false}
+            hint="This is the share of methane in the flare gas (e.g., 0.85 = 85%), NOT the atmospheric ppb shown on the map."
           />
           <Field
             label="Nameplate Capacity"
@@ -101,7 +105,9 @@ export function FinancialFields({ state, onChange, errors }: FinancialFieldsProp
               Engineer&apos;s Feed Rate Estimate
             </span>
             <span className="text-sm font-semibold text-gray-900 dark:text-white">
-              {feedEstimate === null ? 'Not available' : `${feedEstimate.toFixed(2)} kmol/h`}
+              {feedEstimate === null
+                ? EMPTY_ESTIMATE_MESSAGE
+                : `${feedEstimate.toFixed(2)} kmol/h`}
             </span>
           </div>
           <div className="flex flex-col">
@@ -109,7 +115,7 @@ export function FinancialFields({ state, onChange, errors }: FinancialFieldsProp
               Engineer&apos;s CAPEX Estimate
             </span>
             <span className="text-sm font-semibold text-gray-900 dark:text-white">
-              {capexEstimate === null ? 'Not available' : formatUsd(capexEstimate)}
+              {capexEstimate === null ? EMPTY_ESTIMATE_MESSAGE : formatUsd(capexEstimate)}
             </span>
           </div>
         </div>

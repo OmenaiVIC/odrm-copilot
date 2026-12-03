@@ -130,6 +130,10 @@ describe('Dashboard', () => {
           opex_pct_of_capex_per_year: 5,
           operating_hours_per_day: 24,
           operating_days_per_year: 330,
+          flare_volume_nm3_per_h: 1000,
+          methane_concentration: 0.5,
+          capacity_kmol_per_h: 50,
+          location_factor: 1.1,
         },
       },
       response: {
@@ -206,6 +210,10 @@ describe('Dashboard', () => {
     expect(await screen.findByText('90.00%')).toBeInTheDocument();
     expect(screen.getAllByText('50.00%')).toHaveLength(2);
     expect(screen.getAllByText('18 Months')).toHaveLength(2);
+    expect((screen.getByLabelText(/Flare Volume/i) as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText(/Methane Concentration/i) as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText(/Nameplate Capacity/i) as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText(/Location Factor/i) as HTMLInputElement).value).toBe('');
   });
 
   it('renders a realistic ROI spread across the seeded demo cards', async () => {

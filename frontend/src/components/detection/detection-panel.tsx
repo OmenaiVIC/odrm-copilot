@@ -296,8 +296,15 @@ export function DetectionPanel({
                   <th scope="col" className="px-3 py-2 font-medium text-gray-500 dark:text-gray-400">
                     Coordinates
                   </th>
-                  <th scope="col" className="px-3 py-2 font-medium text-gray-500 dark:text-gray-400">
-                    Methane Concentration
+                  <th
+                    scope="col"
+                    className="px-3 py-2 font-medium text-gray-500 dark:text-gray-400"
+                    title="Atmospheric detection strength (ppb)"
+                  >
+                    <span className="block">Methane Concentration</span>
+                    <span className="block text-xs font-normal text-gray-400 dark:text-gray-500">
+                      Atmospheric detection strength (ppb)
+                    </span>
                   </th>
                   <th scope="col" className="px-3 py-2 font-medium text-gray-500 dark:text-gray-400">
                     Detected

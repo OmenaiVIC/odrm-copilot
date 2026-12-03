@@ -104,6 +104,7 @@ export function Dashboard() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [hasEditedPrices, setHasEditedPrices] = useState(false);
   const [demoSelection, setDemoSelection] = useState<DemoScreening | null>(null);
+  const [hotspotProfileLoaded, setHotspotProfileLoaded] = useState(false);
 
   const marketQuery = useMarketPrices();
   
@@ -159,8 +160,11 @@ export function Dashboard() {
       natural_gas_price_usd_per_mmbtu: '3.25',
       syngas_price_usd_per_kmol: '2.80',
       carbon_credit_price_usd_per_tonne_co2e: '28.50',
+      co2_utilization_fraction: '0.40',
       capex_usd: '6500000',
       opex_pct_of_capex_per_year: '7.5',
+      operating_hours_per_day: '24.0',
+      operating_days_per_year: '330.0',
       flare_volume_nm3_per_h: '',
       methane_concentration: '',
       capacity_kmol_per_h: '',
@@ -169,14 +173,23 @@ export function Dashboard() {
     setErrors({});
     setHasEditedPrices(true);
     setDemoSelection(null);
+    setHotspotProfileLoaded(false);
   };
 
   const handleSelectDemoScreening = (screening: DemoScreening) => {
+    const demoFinancials = toFinancialState(screening.request.assumptions);
     setConditions(toConditionsState(screening.request.conditions));
-    setFinancials(toFinancialState(screening.request.assumptions));
+    setFinancials({
+      ...demoFinancials,
+      flare_volume_nm3_per_h: '',
+      methane_concentration: '',
+      capacity_kmol_per_h: '',
+      location_factor: '',
+    });
     setErrors({});
     setHasEditedPrices(true);
     setDemoSelection(screening);
+    setHotspotProfileLoaded(false);
     teaMutation.reset();
   };
 
@@ -192,7 +205,13 @@ export function Dashboard() {
       location_factor: '',
     }));
     setErrors({});
+    setHotspotProfileLoaded(true);
   };
+
+  const hasPhysicsInput = PHYSICS_FIELDS.some(
+    (field) => (financials[field] ?? '').trim() !== '',
+  );
+  const showOverrideWarning = hotspotProfileLoaded && hasPhysicsInput;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -333,7 +352,16 @@ export function Dashboard() {
                 Conservative Baseline
               </button>
             </div>
-            
+
+            {showOverrideWarning && (
+              <div
+                role="alert"
+                className="rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800 dark:border-yellow-900/60 dark:bg-yellow-950/30 dark:text-yellow-200"
+              >
+                Note: Physics-based estimates will override the loaded site profile.
+              </div>
+            )}
+
             <MarketPricePanel 
               data={marketQuery.data} 
               isLoading={marketQuery.isLoading} 

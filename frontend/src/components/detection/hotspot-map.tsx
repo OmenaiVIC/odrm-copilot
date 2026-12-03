@@ -6,7 +6,11 @@ import type { CSSProperties, ReactElement } from 'react';
 import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
 
 import { formatUsdCompact } from '@/lib/format';
-import type { MapHotspot } from './map-hotspot';
+import {
+  STATUS_COLORS,
+  type MapHotspot,
+  type MapHotspotStatus,
+} from './map-hotspot';
 
 export interface HotspotMapProps {
   hotspots: MapHotspot[];
@@ -16,6 +20,13 @@ export interface HotspotMapProps {
 const MAP_CENTER: [number, number] = [4.8, 7.0];
 const MAP_ZOOM = 10;
 const MAP_STYLE: CSSProperties = { height: '400px', width: '100%' };
+
+const LEGEND_ITEMS: Array<{ status: MapHotspotStatus; label: string }> = [
+  { status: 'high-viability', label: 'High-viability site' },
+  { status: 'active', label: 'Active flare' },
+  { status: 'active-critical', label: 'Priority flare' },
+  { status: 'under-review', label: 'Under review / unknown' },
+];
 
 export default function HotspotMap({
   hotspots,
@@ -55,6 +66,23 @@ export default function HotspotMap({
           </CircleMarker>
         ))}
       </MapContainer>
+      <div
+        role="group"
+        aria-label="Map legend"
+        className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600 dark:text-gray-300"
+      >
+        <span className="font-medium text-gray-700 dark:text-gray-200">Legend:</span>
+        {LEGEND_ITEMS.map(({ status, label }) => (
+          <span key={status} className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-3 w-3 rounded-full"
+              style={{ backgroundColor: STATUS_COLORS[status] }}
+            />
+            {label}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

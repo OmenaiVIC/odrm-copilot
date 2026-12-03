@@ -135,6 +135,14 @@ describe('DetectionPanel', () => {
     await waitFor(() =>
       expect(screen.getByTestId('map-container')).toBeInTheDocument(),
     );
+    expect(
+      screen.getByText('Atmospheric detection strength (ppb)'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Map legend' })).toBeInTheDocument();
+    expect(screen.getByText('High-viability site')).toBeInTheDocument();
+    expect(screen.getByText('Active flare')).toBeInTheDocument();
+    expect(screen.getByText('Priority flare')).toBeInTheDocument();
+    expect(screen.getByText('Under review / unknown')).toBeInTheDocument();
   });
 
   it('renders one marker per hotspot at the correct coordinates', async () => {

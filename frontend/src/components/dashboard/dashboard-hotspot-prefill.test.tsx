@@ -125,4 +125,42 @@ describe('Dashboard hotspot prefill', () => {
     });
     expect(screen.getByLabelText(/Upfront Investment/i)).toHaveValue(8500000);
   });
+
+  it('warns when physics inputs override a loaded hotspot profile', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <Dashboard />
+        </AuthProvider>
+      </QueryClientProvider>,
+    );
+
+    const markers = await screen.findAllByTestId('map-marker');
+    fireEvent.click(markers[0]);
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Methane Feed Rate/i)).toHaveValue(47.28);
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Flare Volume/i), {
+      target: { value: '1000' },
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Note: Physics-based estimates will override the loaded site profile.',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Conservative Baseline' }));
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect((screen.getByLabelText(/Flare Volume/i) as HTMLInputElement).value).toBe('');
+  });
 });

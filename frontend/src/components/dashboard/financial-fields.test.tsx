@@ -28,6 +28,21 @@ describe('FinancialFields', () => {
     expect(screen.getByLabelText(/Environmental Revenue Price/i)).toHaveValue(28.5);
   });
 
+  it('explains methane units and prompts for missing estimates', () => {
+    render(<FinancialFields state={defaultState} onChange={vi.fn()} errors={{}} />);
+
+    expect(
+      screen.getByText(
+        'This is the share of methane in the flare gas (e.g., 0.85 = 85%), NOT the atmospheric ppb shown on the map.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText(
+        'Enter Flare Volume + Methane Concentration above to see the estimate.',
+      ),
+    ).toHaveLength(2);
+  });
+
   it('shows read-only estimates from physics inputs', () => {
     render(
       <FinancialFields
