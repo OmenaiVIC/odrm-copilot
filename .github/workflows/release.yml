@@ -19,9 +19,6 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./contracts/valoris-evidence
 
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +35,8 @@ jobs:
 
       - name: Set up env vars
         run: |
-          echo "WASM_FILE=target/wasm32v1-none/release/valoris_evidence.wasm" >> $GITHUB_ENV
+          echo "CONTRACT_DIR=contracts/valoris-evidence" >> $GITHUB_ENV
+          echo "WASM_FILE=contracts/valoris-evidence/target/wasm32v1-none/release/valoris_evidence.wasm" >> $GITHUB_ENV
           if [ -n "${{ github.event.inputs.release_name }}" ]; then
             echo "TAG_NAME=${{ github.event.inputs.release_name }}" >> $GITHUB_ENV
           else
@@ -46,10 +44,11 @@ jobs:
           fi
 
       - name: Build and optimize contract
+        working-directory: ${{ env.CONTRACT_DIR }}
         run: |
-          stellar contract build --manifest-path Cargo.toml
-          stellar contract optimize --wasm ${{ env.WASM_FILE }}
-          mv target/wasm32v1-none/release/valoris_evidence.optimized.wasm ${{ env.WASM_FILE }}
+          stellar contract build --manifest-path Cargo.toml --meta source_repo=github:${{ github.repository }}
+          stellar contract optimize --wasm target/wasm32v1-none/release/valoris_evidence.wasm
+          mv target/wasm32v1-none/release/valoris_evidence.optimized.wasm target/wasm32v1-none/release/valoris_evidence.wasm
 
       - name: Build Attestation for Release
         uses: actions/attest-build-provenance@v1
