@@ -43,7 +43,7 @@ User = product owner. AI = Lead Systems Architect. 5 phases:
 ## 4. Sprint Execution Summary (Proof of Work)
 
 ### Sprint 11 — COMPLETE
-D2 Merkle-Tree ESG Audit Trail; D2a Cryptographic Provenance Workbook; D3 Open Benchmark (v1.0-benchmark); D4 Detection Dashboard & Map (Leaflet/Esri); D5 Soroban Evidence Registry (Testnet `CB52AQCSUYGUUN7J467WVNXRAQ7ENQZXWZ56IPPZLND4CCC3MF4IJ3QB`, WASM `7f56b74d...`).
+D2 Merkle-Tree ESG Audit Trail; D2a Cryptographic Provenance Workbook; D3 Open Benchmark (v1.0-benchmark); D4 Detection Dashboard & Map (Leaflet/Esri); D5 Soroban Evidence Registry (Testnet `CBARVWQJGOUIUAR5MYTSBJARV3VIQF5FPXGTHF73BM5XPOF24IIOSXXH`, WASM `7f56b74d...`).
 
 ### Sprint 12A: Zero Runway Deployment — COMPLETE
 Vercel `https://odrm-copilot.vercel.app` | Render `https://valoris-api-dzaz.onrender.com` | Neon Postgres. Cross-site auth, model predictions, TEA PDF all working in production.

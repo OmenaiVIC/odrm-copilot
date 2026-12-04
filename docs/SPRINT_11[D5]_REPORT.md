@@ -8,7 +8,7 @@
 Successfully implemented, audited, and deployed the `valoris-evidence` Soroban contract to Stellar Testnet. The contract anchors 32-byte evidence commitments for detection records. Cross-language parity between the Python backend (D2) and the Rust contract was verified via normative golden vectors. On-chain smoke tests confirm successful registration and permissionless verification.
 
 ## 2. On-Chain Evidence (Stellar Testnet)
-- **Contract ID:** `CB52AQCSUYGUUN7J467WVNXRAQ7ENQZXWZ56IPPZLND4CCC3MF4IJ3QB`
+- **Contract ID:** `CBARVWQJGOUIUAR5MYTSBJARV3VIQF5FPXGTHF73BM5XPOF24IIOSXXH`
 - **WASM Hash:** `7f56b74dbf59de3e969af9988311d80d58f0e5d05cec0856d121834792b7f730`
 - **Deployer/Admin:** `GDWWX6S4TVVFWSD2S63F733PFG3FQ7IYFS5QX6WBFZ7GU6NR4ZH52N23`
 

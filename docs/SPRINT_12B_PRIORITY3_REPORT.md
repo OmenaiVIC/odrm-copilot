@@ -68,7 +68,7 @@ application path is covered by injected-runner tests.
 ### 2.2 Anchor Model
 
 - Added a CLI-backed `SorobanAnchorClient` using the deployed Testnet contract:
-  - Contract: `CB52AQCSUYGUUN7J467WVNXRAQ7ENQZXWZ56IPPZLND4CCC3MF4IJ3QB`
+  - Contract: `CBARVWQJGOUIUAR5MYTSBJARV3VIQF5FPXGTHF73BM5XPOF24IIOSXXH`
   - Network: `testnet`
   - Source identity: `odrm-d5-deployer`
 - The client validates the screening hash as 64 lowercase hex characters, invokes:
