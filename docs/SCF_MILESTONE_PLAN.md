@@ -7,18 +7,20 @@
 | Track | Integration |
 | Total ask | US$150,000 in XLM |
 | Duration | 4 months |
-| Status | Draft for Sprint 11 submission |
+| Status | Draft for SCF submission; pre-award evidence updated 2026-12-04 |
 | Source of truth | `docs/SPRINT_11_PLAN.md` |
 
 ## 1. Summary
 
 Valoris gives methane-to-syngas project developers a fast techno-economic
 screening tool and a tamper-evident ESG evidence trail. Every screening is
-hashed, batched into a Merkle tree, and made independently verifiable. Carbon
-credits are issued as Stellar Assets through the Stellar Asset Contract (SAC).
-A minimal Soroban Evidence Registry anchors single-leaf evidence commitments so
-regulators, auditors, and buyers can verify that a screening hash existed without
-trusting the operator's database.
+hashed and committed through a Merkle root. The current pre-award implementation
+commits a single screening hash; batched multi-leaf proofs are part of the
+SCF-funded work. The proposed award scope also includes issuing carbon credits as
+Stellar Assets through the Stellar Asset Contract (SAC); the pre-award system does
+not issue carbon credits. A minimal Soroban Evidence Registry anchors single-leaf
+evidence commitments so regulators, auditors, and buyers can verify that a
+screening hash existed without trusting the operator's database.
 
 SCF funding covers production hardening, Testnet anchoring, an independent audit,
 Mainnet deployment, and adoption work with permit holders. The core off-chain
@@ -38,6 +40,35 @@ The following are already delivered or scheduled in Sprint 11 before an award:
 SCF funds are not requested to redo this work. They fund hardening, audit,
 Mainnet operations, and adoption. The baseline reduces technical risk and gives
 reviewers working code to inspect.
+
+### 2.1 Sprint 12 pre-award gates
+
+| Gate | Scope | Status | Evidence |
+|---|---|---|---|
+| Gate 0 | UX polish: units, overrides, legends, and preset fixes | Done | `d05f0db` |
+| Gate 1 | UI honesty: market-data contradiction resolved in PDF and UI | Done | `9975e1b` |
+| Gate 2 | Security hardening: STRIDE skill, six-scanner CI, and audit-trail matrix | Done | `6ac153c` |
+| Gate 3 | Accessible documentation: README, strategy, and milestone plan | In progress | `README.md`, `docs/STRATEGY.md`, this plan |
+| Gate 4 | Final Testnet redeploy and re-attestation | Pending | Awaiting final re-attestation; no redeploy is claimed |
+
+### 2.2 Priority 4 and R1-R5 completion
+
+Priority 4 (legacy debt and CI/CD) and the five release-readiness items are
+complete in the public history. The `v1.0.0` release is the SEP-0055 attestation
+baseline.
+
+| Item | Scope | Status | Evidence |
+|---|---|---|---|
+| Priority 4 | Legacy debt and CI/CD: Next.js 16.4.6, env-driven config, Rust CI, SEP-0055 workflow | Done | `59c283f`, `54a5a07`, `53bb045`, `ca43742` |
+| R1 | UI honesty (roadmap banner fix) | Done | `9975e1b` |
+| R2 | Anchor wiring into PDF and workbook | Done | `2cc3680` |
+| R3 | SEP-0055 attestation (`release.yml`, tag `v1.0.0`) | Done | `a560f9e`, `58a4b7e`; attestation hash `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91` |
+| R4 | Security scans (bandit, pip-audit, npm audit, cargo audit) | Done | Gate 2 commit `6ac153c`; `.github/workflows/security.yml` |
+| R5 | Parametric CERs (Six-Tenths Rule) | Done | `7c2282b` |
+
+The Gate 2 hardening commit is `6ac153c`. The attestation hash above belongs to
+the `v1.0.0` release provenance record; it is not an on-chain transaction hash.
+The final Testnet redeploy and on-chain re-attestation remain Gate 4.
 
 ## 3. Problem and beneficiaries
 
@@ -88,7 +119,7 @@ according to the program's conversion rules.
 - Acceptance:
   - A stored screening verifies off-chain and on-chain with the same result.
   - One Testnet transaction hash is published and independently checked.
-  - Workbook opens with four pages and loads the export CSV.
+  - Workbook opens with five pages and loads the export CSV.
   - Backend suite, `ruff`, and `mypy` pass.
 - Evidence: Testnet contract ID, transaction hash, test output, workbook screenshots, tagged commit.
 
@@ -136,6 +167,19 @@ according to the program's conversion rules.
   - Incident and rollback procedures are exercised once.
 - Evidence: Mainnet contract ID, 10 transaction hashes, verification log,
   adoption notes.
+
+### Deferred items (future milestone)
+
+The following items are not part of the pre-award baseline. They are deferred to a
+future milestone and are not claimed as complete:
+
+- **Paid external audit.** The current evidence is internal review plus automated
+  scans (bandit, pip-audit, npm audit, cargo audit). No paid external audit or SCF
+  Audit Bank review has been completed.
+- Final Testnet redeploy and on-chain re-attestation (Gate 4).
+- Mainnet deployment and Mainnet anchoring.
+- Batched multi-leaf proofs and a durable anchor retry worker.
+- A live market-data feed and a real satellite or NOGIET data adapter.
 
 ## 6. Proposed budget allocation
 

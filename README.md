@@ -1,228 +1,219 @@
-# 🌍 Valoris: The AI Operating System for Flare Gas Valorization
+# Valoris
 
-**Turn wasted emissions into high-value chemicals.** 
-*(Internal Engineering Codename: ODRM-Copilot)*
+**Decision support and audit evidence for flare-gas valorization.**
 
----
+Internal engineering codename: **ODRM-Copilot**.
 
-## 💡 The Problem: A Multi-Billion Dollar Waste
-Every day, thousands of tons of natural gas are flared (burned off) at industrial sites and oil fields across the Global South. This is a massive environmental hazard and a tragic waste of energy. Why does it happen? Because traditional methods of capturing and converting this gas into valuable chemicals require multi-million dollar infrastructure and proprietary simulation software (like Aspen HYSYS) that only a handful of PhDs can operate. Without this "economic proof," capital is never deployed, and projects stall.
+Valoris helps operators, regulators, researchers, and funders move from a methane hotspot to a first-pass techno-economic case and a tamper-evident record of how that case was produced. It is a screening tool and evidence layer, not a reactor design package or a carbon-credit registry.
 
-## 🚀 The Solution: The Action Layer for Flare Gas
-**Valoris** is an AI-powered decision-support platform. We don't just predict chemical reactions; we tell operators if those reactions will make them money and reduce their carbon footprint.
+## What Valoris is / is NOT
 
-Here is exactly how the platform works, from input to output:
+### What it is
 
-1.  **User Input:** An operator inputs their plant's conditions (feed composition, temperature, pressure, capex) through a simple web interface or conversational AI.
-2.  **Agent Orchestrator:** Our intelligent system parses the request, validates the physics bounds (e.g., ensuring temperature doesn't exceed 1000°C), and routes the data.
-3.  **Surrogate AI:** The system runs a highly optimized Machine Learning model (XGBoost) that predicts the chemical output in **milliseconds**—specifically CH4 conversion and Syngas yield.
-4.  **The TEA Engine:** The Techno-Economic Analysis (TEA) engine takes the AI's chemical predictions and instantly calculates financial ROI and payback period based on the gas prices, operational costs, and carbon credit values supplied by the operator.
-5.  **The ESG Dashboard:** The operator receives a clear, actionable dashboard. It highlights the optimal operating parameters, flags economic risks, and generates a downloadable, cryptographically hashed ESG report for investors and regulators.
+- **A fast screening environment.** It combines a surrogate model for Oxy-Dry Reforming of Methane (ODRM) with a deterministic techno-economic analysis (TEA) engine.
+- **A transparent financial first pass.** It shows the assumptions, warnings, and formulas behind each result so an engineer or reviewer can challenge them.
+- **A cryptographic evidence trail.** It creates a canonical report payload, a SHA-256 integrity digest, and a single-leaf Merkle commitment that can be anchored on Stellar Testnet.
+- **A public-good benchmark.** The synthetic data generator, schema validator, and baseline benchmark are MIT-licensed and reproducible.
+- **A detection-source-agnostic integration layer.** It accepts schema-compliant hotspot data from any `DetectionSource`; NOGIET-style detection is one example, not a required integration.
 
-### 🤝 Designed for NOGIET-Style Integration
-NOGIET is a public methane tracking platform developed by the Stakeholder Democracy Network (SDN) with Global Methane Hub support and transferred to NUPRC and NMDPRA at no cost. Valoris has no role in NOGIET's development or operation.
+### What it is NOT
 
-**NOGIET-style detection (The Eyes):** Surfaces methane plumes via satellite.
-**Valoris (The Hands):** Proves the economic solution.
+- **Not a replacement for Aspen HYSYS or detailed process design.** The surrogate model is for screening, not final equipment sizing, safety engineering, or detailed reactor design.
+- **Not investment-grade financial advice.** The TEA engine excludes taxes, financing, inflation, and variable OPEX. It is a first-pass screen, not a bankable feasibility study.
+- **Not a carbon registry or carbon-credit issuer.** Valoris does not issue, trade, or retire carbon credits. The current evidence trail is not a verified carbon credit.
+- **Not a live satellite or NOGIET feed.** The map currently uses six synthetic fixtures. A real-data adapter requires a formal data agreement.
+- **Not a live market-data service.** Market prices come from a cached mock fixture for screening purposes. Live external feeds are not integrated.
+- **Not a signed NUPRC, NOGIET, or NGFCP partnership.** References to those programs describe public programs and target use cases. Valoris has no signed agreement with NUPRC, NOGIET, or any NGFCP permit holder at this writing.
+- **Not a production Mainnet system.** Stellar anchoring is on Testnet. Mainnet deployment is post-audit work.
+- **Not yet re-attested on Testnet.** The current Testnet deployment predates the final re-attestation. A redeploy is pending (Gate 4) and will be documented when it happens.
 
-Valoris is designed to interoperate with NOGIET-style detection to close the gap between detection and remediation — turning a regulatory warning into a profitable business case for NGFCP permit holders as a target market.
+## How it fits together
 
-Status: Valoris has no signed agreement with NUPRC (Nigerian Upstream Petroleum Regulatory Commission), NOGIET (Nigerian Oil and Gas Industry Emission Tracker), or any NGFCP (Nigerian Gas Flare Commercialisation Programme) permit holder at this writing. The 28 NGFCP PAFG (Permits to Access Flare Gas) holders are a target market, not current partners.
+1. **Detect.** A `DetectionSource` returns hotspot data. The demo adapter returns six synthetic Niger Delta fixtures.
+2. **Screen.** The surrogate model predicts methane conversion and syngas yield. The deterministic TEA engine turns those predictions into a first-pass ROI and payback estimate.
+3. **Record.** The report service writes a canonical JSON payload and a SHA-256 digest. The evidence layer commits a Merkle root for the screening hash.
+4. **Anchor.** The anchor service can register the screening evidence on a Soroban Evidence Registry on Stellar Testnet.
+5. **Share.** The public report page, PDF, and regulatory workbook expose the result and its audit metadata without requiring an authenticated dashboard session.
 
-## 🌊 The Commercial Strategy (Global SaaS + National Pilots)
-We are not building physical reactors; we are building the software intelligence that makes them profitable. Hardware capture is becoming a commodity. 
+## 1. Detection map
 
-Valoris is the **"Shovel and Picks"** software layer. Our 3-phase go-to-market strategy is:
+The dashboard shows six synthetic `mock-nogiet-*` hotspots in the Niger Delta. The map is a working integration surface for any schema-compliant `DetectionSource`: selecting a hotspot loads a validated financial profile so a reviewer can run a screening without manually entering every assumption.
 
-1.  **The Pilot (target: NGFCP/NOGIET-aligned):** Work with national regulators under a formal agreement, subject to negotiation, to train our AI on anonymized historical data, proving the system's accuracy on real-world "dirty gas."   
-2.  **The Operator Subscription (Global):** Mid-sized operators pay a monthly SaaS fee to access the dashboard, calculate ROI, and automatically generate ESG compliance reports.
-3.  **The Regulatory Dashboard (Government):** Regulators receive high-level access for free to monitor national progress and attract international ESG investment.
+**Limitation:** This is demo data, not a live satellite or NOGIET feed. A real-data adapter requires a formal data agreement.
 
-## 🛠️ Under the Hood (For the Engineers)
-Valoris is a production-grade, Dockerized, full-stack application built to be regulatory-agnostic.
+**How to audit this**
 
-*   **The Physics:** Powered by Oxy-Dry Reforming of Methane (ODRM) chemistry.
-*   **The AI:** XGBoost surrogate models trained on 10,000 thermodynamic scenarios, achieving >98% accuracy. Predictions are served in **sub-50ms**.
-*   **The Agent:** A LangChain agentic orchestrator (Google Gemini) that parses natural language, validates physics bounds, and calls the TEA engine. It features **multi-turn memory**, allowing users to ask follow-up questions.
-*   **The API:** A robust, versioned FastAPI backend (`/api/v1/predict`, `/api/v1/tea`, `/api/v1/chat`).
-*   **The Backend:** PostgreSQL, JWT Authentication, and Rate Limiting. Deployed via Docker Compose.
-*   **The Frontend:** Next.js 16 (React 19, Tailwind v4) with TanStack Query and React-Markdown for a modern, responsive UI.
+- Backend detection API and fixture coverage: `backend/tests/detection/test_detection_api.py`
+- Mock adapter behavior: `backend/tests/detection/test_mock_nogiet_adapter.py`
+- Frontend hotspot list, map rendering, and prefill behavior: `frontend/src/components/detection/detection-panel.test.tsx`, `frontend/src/components/detection/map-hotspot.test.ts`, `frontend/src/components/dashboard/dashboard-hotspot-prefill.test.tsx`
+- Fixture source: `backend/src/odrm/core/hotspot_profiles.py`
 
----
+## 2. Screening and techno-economic analysis
 
-## 💻 Quick Start (Dockerized)
+The screening flow accepts either a direct feed rate and CAPEX or physics-based inputs such as flare volume, methane concentration, and capacity; physics-based inputs take precedence over manual overrides. The surrogate model predicts methane conversion and syngas yield per mole of methane fed, and the deterministic TEA engine turns those predictions into annual revenue, carbon-credit value when a CO2 utilization fraction is supplied, annual net cash flow, ROI, payback, and parametric CAPEX using the Six-Tenths Rule with an optional location factor. When carbon-credit value is omitted the response carries a `carbon_credit_not_included` warning, and negative cash flow returns `null` payback. The open benchmark uses a 0.90 R² smoke-test gate on the 500-row CI sample and a 0.95 R² acceptance gate on the 10,000-row dataset; the reproduction guide is the source of truth.
 
-The fastest way to run the full stack (Database, API, and UI) is using Docker.
+Market prices are a cached mock fixture (`is_mock=true`, source `mock-fixture-v1`) with a visible `MOCK DATA` label. They are not a live feed.
 
-**1. Create your Docker environment file:**
-```powershell  
-copy .env.docker.example .env.docker
-```
-(Edit .env.docker and insert your Gemini API key: ODRM_LLM_API_KEY=...)
+**Limitation:** Screening-level only. The engine does not model taxes, debt, equity, inflation, variable OPEX, or project finance, so it is not a bankable audit or investment-grade financial advice.
 
-**2. Build and start the containers:**
+**How to audit this**
+
+- End-to-end screening flow: `backend/tests/integration/test_tea_flow.py`
+- Parametric CAPEX and feed derivations: `backend/tests/unit/test_tea_parametric.py`, `frontend/src/lib/parametric.test.ts`
+- Report content and warning behavior: `backend/tests/unit/reporting/test_content.py`
+- Market-data mock behavior: `backend/tests/unit/test_market_data_service.py`, `backend/tests/unit/test_market_prices_api.py`
+- Benchmark thresholds and reproduction: `docs/BENCHMARK_REPRODUCTION.md`, `benchmark/train_baseline.py`
+
+## 3. ESG report
+
+Every screening report is built from a canonical payload and a SHA-256 digest. The PDF includes the assumptions, results, warnings, legal limitations, and the audit metadata needed to inspect the record. When an anchor transaction is present, the PDF and public report can show the Stellar Testnet transaction link; otherwise they show the pending or failed state rather than claiming verification. The public report page also includes a browser-side trust check: the browser recomputes the SHA-256 digest of the canonical payload and compares it with the published digest.
+
+**Limitation:** The browser check proves the displayed payload matches the digest. It is not an independent audit or on-chain proof, and the report is not a bankable audit, an audited financial statement, or a verified carbon credit.
+
+**How to audit this**
+
+- PDF content and disclaimers: `backend/tests/unit/reporting/test_pdf.py`
+- Public report, PDF, and workbook endpoints: `backend/tests/unit/test_report_public_api.py`
+- Full audit-trail flow and canonical fixture: `backend/tests/integration/test_audit_trail.py`
+- Browser hash verification: `frontend/src/components/report/trust-modal.test.tsx`, `frontend/src/components/report/deal-room.test.tsx`
+- Canonical payload fixture: `backend/tests/fixtures/audit_trail_canonical_payload.json`
+
+## 4. Regulatory workbook
+
+The regulatory workbook is a cryptographic provenance tool, not a financial dashboard. Its `Summary`, `Financials`, `Assumptions`, `Cryptographic Audit`, and `Canonical Payload` sheets expose the report SHA-256 digest, the screening hash, the single-leaf Merkle commitment, the anchor status and transaction when present, and a public verification URL when a public report exists. It requires a persisted report row; an orphaned or manually edited workbook is outside the supported audit flow.
+
+**Limitation:** The workbook does not store operator, site, financial, or CO2 data as a separate evidence schema. Its `Summary` currently derives the displayed leaf from the report SHA-256, while the anchor service registers the screening hash, so use the screening hash as the on-chain commitment and treat the `Summary` leaf as a report artifact.
+
+**How to audit this**
+
+- Workbook audit fields and anchor status: `backend/tests/integration/test_audit_trail.py`
+- Workbook export script: `backend/tests/integration/test_evidence_export_script.py`
+- Workbook limitations and generation commands: `docs/REGULATORY_WORKBOOK.md`
+- Workbook implementation: `backend/src/odrm/reporting/workbook.py`
+
+## 5. Verify on-chain
+
+The evidence layer anchors a screening hash on Stellar Testnet through a single-leaf Evidence Registry; batch proofs are future work. A screening is persisted with a screening hash and Merkle root, the anchor service registers it, the public report exposes the anchor status and transaction, a reviewer can inspect the contract call in Stellar Expert, and the evidence API can verify a screening hash against stored evidence.
+
+**Limitation:** This is Testnet-only. The current Testnet deployment predates the final re-attestation, and a redeploy is pending (Gate 4). Until that redeploy, verify against the screening hash (the value the anchor service registers), not the `Summary` leaf in the PDF or workbook, which is currently derived from the report SHA-256. This is a tamper-evident record, not a verified carbon credit, a legal attestation, or a guarantee of project performance.
+
+**How to audit this**
+
+- Anchor command and status transitions: `backend/tests/unit/test_anchor.py`
+- Evidence verification API: `backend/tests/evidence/test_evidence_api.py`
+- End-to-end anchoring and public report: `backend/tests/integration/test_audit_trail.py`
+- Contract interface, Testnet deployment, and interim audit position: `docs/STELLAR_INTEGRATION.md`
+
+## Status and boundaries
+
+| Area | Current state | What is not claimed |
+|---|---|---|
+| Detection | Six synthetic hotspot fixtures and a pluggable adapter interface | No live satellite or NOGIET feed |
+| Screening | Surrogate predictions plus deterministic TEA | No reactor design or investment-grade finance |
+| Market data | Cached mock fixture with a visible `MOCK DATA` label | No live external price feed |
+| Report | Canonical payload, SHA-256 digest, PDF, public report | No bankable audit or verified carbon credit |
+| Workbook | Five-sheet provenance workbook with audit metadata | No separate financial or emissions ledger |
+| Anchoring | Single-leaf commitment on Stellar Testnet; final redeploy pending (Gate 4) | No Mainnet deployment, batch proof system, or final re-attestation yet |
+| Partnerships | Public-good whitelist and target-user research | No signed NUPRC, NOGIET, or NGFCP agreement |
+| Agent | Bounded conversation history passed by the browser | No server-side long-term memory or autonomous multi-agent system |
+
+## Architecture at a glance
+
+- **Frontend:** Next.js 16.4.6, React 19.3.0, Tailwind v4, TanStack Query, Leaflet/react-leaflet.
+- **Backend:** FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic, JWT authentication, rate limiting.
+- **Data:** PostgreSQL in production; SQLite locally; Parquet for the open benchmark.
+- **ML:** XGBoost surrogate models with physics-bounded input validation.
+- **Evidence:** Canonical JSON, SHA-256, Merkle root, PostgreSQL report records, and a Soroban Evidence Registry on Stellar Testnet.
+- **Agent:** LangChain orchestrator with bounded conversation history passed from the browser. The server does not keep a long-term memory store.
+- **API surface:** `/api/v1/predict`, `/api/v1/tea`, `/api/v1/chat`, `/api/v1/report`, `/api/v1/detection/hotspots`, `/api/v1/evidence/verify/{screening_hash}`, and public `/api/v1/report/{report_id}` plus `/pdf` and `/workbook`.
+
+## Open benchmark
+
+The benchmark is an MIT-licensed, reproducible artifact for ODRM screening research.
+
+- Reproduction guide: `docs/BENCHMARK_REPRODUCTION.md`
+- Release: `v1.0-benchmark`
+- Sample data: `benchmark/data/odrm_sample_500.parquet`
+- Full dataset: `odrm_benchmark_10k.parquet` GitHub Release asset
+- Validator CLI: `scripts/validate_benchmark.py`
+- Baseline trainer: `benchmark/train_baseline.py`
+
+The benchmark is a public good. The trained production surrogate models, TEA engine, agent orchestration, and SaaS dashboard remain under commercial terms. See `LICENSE`.
+
+## Developer setup
+
+### Prerequisites
+
+- Python 3.11 or 3.12. Python 3.13+ is outside the supported range.
+- Node.js and npm for the frontend.
+- Optional: Docker Desktop for the containerized stack.
+
+### Local backend
+
+From the repository root:
+
 ```powershell
-docker compose --env-file .env.docker up --build -d
-```
-This will boot the PostgreSQL database, the FastAPI backend (running Alembic migrations), and the Next.js frontend.
-
-**3. Create your Admin User:**
-```powershell
-docker compose --env-file .env.docker exec api python -m odrm.cli create-user --email admin@example.com
-```
-**4. Access the Dashboard:**
-Open `http://localhost:3000` in your browser and log in with the credentials you just created.
-
-## Deployment
-
-See `docs/DEPLOYMENT.md` for the zero-cost Neon -> Render -> Vercel runbook. Record the
-public frontend and API URLs in the deployment log after they are created.
-
-### Option B: Local Python (For Developers)
-If you prefer to run the backend locally without Docker:
-
-**1. Navigate and install dependencies:**
-```powershell
-cd odrm-copilot
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-```
-**2. Generate the synthetic dataset:**
-```powershell
 .\.venv\Scripts\python.exe scripts\generate_odrm_data.py --n 10000 --seed 7
-```
-**3. Run the test suite:**
-```powershell
 .\.venv\Scripts\python.exe -m pytest backend/tests -q
-```
-**4. Start the prediction API:**
-```powershell
 .\.venv\Scripts\python.exe -m uvicorn odrm.main:app --port 8000
 ```
-**5. Start the frontend dashboard (in a new terminal):**
+
+The API is then available at `http://localhost:8000`. Interactive docs are at `http://localhost:8000/docs`.
+
+### Local frontend
+
+In a second terminal:
+
 ```powershell
 cd frontend
 npm install
+npm test
 npm run dev
 ```
 
-## 📊 Techno-Economic Analysis (TEA) API
+The dashboard is then available at `http://localhost:3000`. Append `?demo=true` to use the sandboxed demo path.
 
-The `/api/v1/tea` endpoint combines the surrogate AI predictions with a deterministic financial engine to screen the economic viability of a flare gas project.
+### Docker
 
-**Important:** This is a screening tool, not an investment-grade financial model. It does not account for taxes, financing, inflation, or variable OPEX. Market prices are supplied from a cached mock fixture for screening purposes; live external feeds are not integrated.
-
-### Sample Request
-```json
-{
-  "conditions": {
-    "temperature_c": 800.0,
-    "pressure_bar": 10.0,
-    "ch4_o2_ratio": 2.0,
-    "co2_ch4_ratio": 0.5,
-    "h2o_ch4_ratio": 0.2,
-    "ghsv_per_h": 5000.0,
-    "catalyst": "Ni/Al2O3"
-  },
-  "assumptions": {
-    "ch4_feed_kmol_per_h": 100.0,
-    "natural_gas_price_usd_per_mmbtu": 3.0,
-    "syngas_price_usd_per_kmol": 4.0,
-    "carbon_credit_price_usd_per_tonne_co2e": 25.0,
-    "co2_utilization_fraction": 0.4,
-    "capex_usd": 5000000.0
-  }
-}
+```powershell
+copy .env.docker.example .env.docker
+docker compose --env-file .env.docker up --build -d
+docker compose --env-file .env.docker exec api python -m odrm.cli create-user --email admin@example.com
 ```
 
-Alternatively, replace `ch4_feed_kmol_per_h` and `capex_usd` with physics-based inputs:
-`flare_volume_nm3_per_h` (Nm3/h), `methane_concentration` (fraction 0-1), and
-`capacity_kmol_per_h`, plus an optional `location_factor` (default 1.0). The service
-derives the feed rate and estimates CAPEX with the Six-Tenths Rule; physics inputs take
-precedence over manual overrides.
+Then open `http://localhost:3000` and sign in with the account you created.
 
-### Engineering Defaults
-If omitted, the engine assumes:
-*   `operating_hours_per_day`: 24.0
-*   `operating_days_per_year`: 330.0
-*   `opex_pct_of_capex_per_year`: 5.0
-*   `co2_utilization_fraction`: 0.0 (Conservative: no carbon credit is assumed unless specified).
+### Optional AI provider
 
-### Important Formulas & Basis
-*   **Syngas Yield:** Calculated as mol syngas per mol CH4 **fed**, not per mol converted.
-*   **Carbon Credits:** Based on CO2 utilization (`ch4_feed × co2_ch4_ratio × co2_utilization_fraction`). If utilization is 0, a warning `carbon_credit_not_included` is returned.
-*   **Negative Cash Flow:** If annual cash flow is negative, the ROI will be negative and `payback_years` will be `null`.
-
----
-
-## 🤖 AI Screening Assistant (Multi-Turn Memory)
-The dashboard includes a conversational AI assistant backed by POST /api/v1/chat. You can ask it to run a screening in plain English, and it will extract the variables, validate the physics, call the TEA engine, and return a complete financial report.
-
-Multi-Turn Memory: The assistant remembers the context of your conversation. If you ask a follow-up question (e.g., "What if we drop the CAPEX to $3M?"), it will use the previously provided conditions to recalculate the result without you having to repeat yourself.
-
-Example Prompt:
-
-"I have a plant running at 800C, 10 bar. The feed ratios are CH4:O2 2.0, CO2:CH4 0.5, and H2O:CH4 0.2. The GHSV is 5000/h and the catalyst is Ni/Al2O3. The feed rate is 100 kmol/h. Natural gas is $3.25/MMBtu, syngas is $4.10/kmol, and carbon credits are $28.50/tonne. CAPEX is 5 million. Can you calculate the ROI and payback period?"
-
-## Configure the AI Provider
-To enable the chat feature, configure your .env file:
+The chat assistant is optional. Configure one provider in your environment file:
 
 ```text
-# For local Ollama (free)
+# Local Ollama
 ODRM_LLM_PROVIDER=ollama
 ODRM_LLM_MODEL=qwen-odrm
 ODRM_LLM_BASE_URL=http://localhost:11434/v1
 
-# Or for Gemini
-# ODRM_LLM_PROVIDER=gemini
-# ODRM_LLM_MODEL=gemini-2.5-flash
-# ODRM_LLM_API_KEY=your_api_key_here
+# Or Gemini
+ODRM_LLM_PROVIDER=gemini
+ODRM_LLM_MODEL=gemini-2.5-flash
+ODRM_LLM_API_KEY=your_api_key_here
 ```
 
-## 🌱 The Impact
-*   **For the Operator:** Turn a wasted liability into a revenue-generating chemical asset.
-*   **For the ESG Investor:** A measurable, scalable path to reducing Scope 1 emissions.
-*   **For the Climate:** A transition from flaring to a circular carbon economy.
+The deployment runbook is `docs/DEPLOYMENT.md`.
 
-## 🗺️ Roadmap
-*   **[x] Sprints 1-8:** Data Engineering, ML Surrogate, TEA Engine, UI/Market Data, Agentic Orchestrator (with Multi-Turn Memory), ESG Export, and Dockerized Beta Hardening.
-*   **[ ] Sprint 9 (Pilot):** Integration with satellite tracking APIs (NOGIET) and Predictive Maintenance.
-*   **[ ] Sprint 10 (Pilot):** **Cryptographic Carbon Credits & RWA Tokenization** Implementation of a Merkle-tree audit trail and on-chain verification on Stellar (Soroban) for compliant, bankable and tradeable carbon credits to ESG investors.
+## Documentation map
 
-## 🌱 The Open-Source Public Good
-Valoris is built as a dual-layer system to ensure both rapid innovation and long-term sustainability:
-*   **The Open-Source Foundation (Public Good):** The synthetic data generator, the schema validator, and the baseline ODRM simulation benchmark are MIT-licensed. This foundation is permanently free for researchers, regulators, and operators in the Global South to use, audit, and build upon.
-*   **The Commercial Application (Proprietary):** The trained ML surrogate models, the TEA financial engine, the LangChain agent, and the production SaaS dashboard are proprietary and funded by operator subscriptions.
+- `docs/REGULATORY_WORKBOOK.md` — workbook scope, limitations, and commands.
+- `docs/STELLAR_INTEGRATION.md` — contract interface, Testnet deployment, and interim audit position.
+- `docs/BENCHMARK_REPRODUCTION.md` — benchmark data, thresholds, and reproduction steps.
+- `docs/SCF_MILESTONE_PLAN.md` — proposed SCF Build Award milestones and tranches.
+- `docs/STRATEGY.md` — product strategy, differentiators, and boundaries.
+- `docs/THREAT_MODEL.md` — security threats and mitigations.
+- `docs/DATAFLOW.md` — trust boundaries and data flows.
 
-## 🌱 Open Benchmark (v1.0-benchmark)
+## License
 
-An MIT-licensed, reproducible benchmark for Oxy-Dry Reforming of Methane (ODRM).
+The synthetic data generator, schema validator, and developer tooling in this repository are open source under the MIT License. See `LICENSE`.
 
-* [Reproduction guide](docs/BENCHMARK_REPRODUCTION.md)
-* [GitHub Release: v1.0-benchmark](https://github.com/OmenaiVIC/odrm-copilot/releases/tag/v1.0-benchmark)
-* Sample data: `benchmark/data/odrm_sample_500.parquet`
-* Full dataset: `odrm_benchmark_10k.parquet` (GitHub Release asset)
-* Validator CLI: `scripts/validate_benchmark.py`
-* Baseline trainer: `benchmark/train_baseline.py`
-
-The proprietary surrogate model, TEA engine, agent, and SaaS dashboard remain under commercial terms — see [LICENSE](LICENSE).
-
-## 📄 License
-
-The synthetic data generator, schema validator, and developer tooling in this repository are open-source under the [MIT License](LICENSE). 
-
-The trained ML surrogate models and the production `/api/v1/predict` SaaS dashboard endpoints are proprietary and subject to Valoris commercial terms.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+The trained production surrogate models, TEA financial engine, agent orchestration, and SaaS dashboard are proprietary and subject to Valoris commercial terms.
