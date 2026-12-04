@@ -1,0 +1,202 @@
+name: Security Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Six-scanner security gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare report directory
+        run: mkdir -p security-reports
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python scanners
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install bandit pip-audit semgrep
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+
+      - name: Bandit (JSON report)
+        run: bandit -r backend/src/odrm -f json -o security-reports/bandit.json || true
+
+      - name: Bandit (text report)
+        run: bandit -r backend/src/odrm -f txt -o security-reports/bandit.txt || true
+
+      - name: pip-audit (JSON report)
+        run: pip-audit -r requirements.txt --format json --output security-reports/pip-audit.json || true
+
+      - name: npm audit (JSON report)
+        working-directory: frontend
+        run: npm audit --package-lock-only --json > ../security-reports/npm-audit.json || true
+
+      - name: cargo audit (JSON report)
+        working-directory: contracts/valoris-evidence
+        run: cargo audit --json > ../../security-reports/cargo-audit.json || true
+
+      - name: gitleaks (JSON report)
+        run: |
+          docker run --rm \
+            -v "$PWD:/repo" \
+            zricethezav/gitleaks:latest detect \
+            --source=/repo \
+            --no-git \
+            --config=/repo/.gitleaks.toml \
+            --report-format=json \
+            --report-path=/repo/security-reports/gitleaks.json \
+            --redact \
+            --verbose || true
+
+      - name: semgrep (JSON report)
+        run: |
+          semgrep scan \
+            --config auto \
+            --metrics=off \
+            --json \
+            --output security-reports/semgrep.json \
+            --exclude .venv \
+            --exclude node_modules \
+            --exclude frontend/.next \
+            --exclude contracts/valoris-evidence/target \
+            --exclude security-reports \
+            . || true
+
+      - name: Enforce HIGH/CRITICAL gate
+        run: |
+          python - <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          reports = Path("security-reports")
+          failures: list[str] = []
+
+          def load(name: str):
+              path = reports / name
+              if not path.exists():
+                  failures.append(f"{name}: report missing")
+                  return None
+              try:
+                  return json.loads(path.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  failures.append(f"{name}: invalid JSON ({exc})")
+                  return None
+
+          bandit = load("bandit.json")
+          if bandit is not None:
+              for result in bandit.get("results", []):
+                  if result.get("issue_severity") in {"HIGH", "CRITICAL"}:
+                      failures.append(
+                          "bandit: "
+                          f"{result.get('test_id')} {result.get('issue_severity')} "
+                          f"{result.get('filename')}:{result.get('line_number')}"
+                      )
+
+          pip_audit = load("pip-audit.json")
+          if pip_audit is not None:
+              for dependency in pip_audit.get("dependencies", []):
+                  for vulnerability in dependency.get("vulns", []):
+                      failures.append(
+                          "pip-audit: "
+                          f"{dependency.get('name')} {vulnerability.get('id')}"
+                      )
+
+          npm_audit = load("npm-audit.json")
+          if npm_audit is not None:
+              if npm_audit.get("error"):
+                  failures.append(f"npm audit: {npm_audit['error']}")
+              vulnerabilities = (
+                  npm_audit.get("metadata", {}).get("vulnerabilities", {})
+              )
+              for severity in ("high", "critical"):
+                  count = int(vulnerabilities.get(severity, 0) or 0)
+                  if count:
+                      failures.append(f"npm audit: {count} {severity}")
+
+          cargo_audit = load("cargo-audit.json")
+          if cargo_audit is not None:
+              vulnerabilities = cargo_audit.get("vulnerabilities", {})
+              for entry in vulnerabilities.get("list", []):
+                  advisory = entry.get("advisory", {})
+                  failures.append(
+                      "cargo audit: "
+                      f"{advisory.get('package', 'unknown')} "
+                      f"{advisory.get('id', 'unknown')}"
+                  )
+
+          gitleaks = load("gitleaks.json")
+          if gitleaks is not None:
+              if isinstance(gitleaks, list):
+                  for finding in gitleaks:
+                      failures.append(
+                          "gitleaks: "
+                          f"{finding.get('RuleID', 'unknown')} "
+                          f"{finding.get('File', 'unknown')}:{finding.get('StartLine', '?')}"
+                      )
+              elif isinstance(gitleaks, dict):
+                  for finding in gitleaks.get("findings", []):
+                      failures.append(
+                          "gitleaks: "
+                          f"{finding.get('RuleID', 'unknown')} "
+                          f"{finding.get('File', 'unknown')}:{finding.get('StartLine', '?')}"
+                      )
+
+          semgrep = load("semgrep.json")
+          if semgrep is not None:
+              for result in semgrep.get("results", []):
+                  severity = result.get("extra", {}).get("severity")
+                  if severity == "ERROR":
+                      failures.append(
+                          "semgrep: "
+                          f"{result.get('check_id')} "
+                          f"{result.get('path')}:{result.get('start', {}).get('line')}"
+                      )
+
+          if failures:
+              print("Security gate failed:")
+              for failure in failures:
+                  print(f" - {failure}")
+              sys.exit(1)
+
+          print("Security gate passed: no HIGH/CRITICAL findings.")
+          PY
+
+      - name: Upload security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: security-reports/
+          if-no-files-found: error
+          retention-days: 30

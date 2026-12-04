@@ -1,0 +1,24 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented placeholders, test-only credentials, and generated scanner output."
+paths = [
+  '''(^|/)\.env(\.[^/]*)?\.example$''',
+  '''(^|/)frontend/\.env\.(local|production)\.example$''',
+  '''(^|/)backend/tests/''',
+  '''(^|/)security-reports/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)frontend/\.next/''',
+  '''(^|/)contracts/valoris-evidence/target/''',
+]
+regexes = [
+  '''dev-only-insecure-jwt-secret-change-me''',
+  '''change-me-minimum-32-character-random-secret-key''',
+  '''change-me-strong-password''',
+  '''local-test-secret-at-least-32-chars''',
+  '''odrm-dummy-password-for-timing-equalization''',
+  '''correct horse battery staple''',
+  '''demo-token''',
+]
