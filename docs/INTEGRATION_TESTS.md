@@ -2,7 +2,52 @@
 
 ## Purpose
 
-This inventory is the audit evidence that integration tests exist and have been executed. It will grow each sprint. Sprint 12 completes it as part of the audit-readiness pass.
+This inventory is the audit evidence that integration tests exist and have been
+executed. It lists each integration test file, what it covers, and the last
+recorded execution result. Sprint 12 added the audit-trail matrix that closes the
+documentation-to-code gap.
+
+## How to run the suites
+
+Backend, from the `backend/` directory:
+
+```bash
+..\.venv\Scripts\python.exe -m pytest -q
+```
+
+Frontend, from the `frontend/` directory:
+
+```bash
+npm test -- --run
+```
+
+## Last recorded execution
+
+| Suite | Result | Date |
+|---|---|---|
+| Backend (`pytest -q`) | 723 passed in 28.99s | 2026-12-04 |
+| Frontend (`npm test -- --run`) | 18 files, 87 tests passed in 11.39s | 2026-12-04 |
+
+These are full-suite totals, not integration-only counts. The integration
+inventory below totals 33 tests.
+
+## Sprint 12 audit-trail matrix
+
+File: `backend/tests/integration/test_audit_trail.py`
+
+| Test | Coverage | Threat-model cross-reference |
+|---|---|---|
+| `test_hotspot_financial_prefill_matches_validated_profiles` | All six synthetic hotspots return the validated feed-rate and CAPEX profiles. | Data integrity: detection-to-financial prefill. |
+| `test_canonical_payload_matches_checked_in_fixture` | The checked-in canonical payload fixture is byte-exact, has no trailing newline, and hashes to the expected SHA-256. | 4.3 Data and privacy: report integrity. |
+| `test_public_report_exposes_verifiable_audit_trail` | The public report exposes report ID, schema version, SHA-256, screening hash, single-leaf Merkle root, anchor status, transaction field, canonical payload, request, and response. | 4.3 Data and privacy: evidence rows tampered with. |
+| `test_public_pdf_contains_audit_metadata_and_limitations` | The PDF contains the report ID, SHA-256, on-chain leaf label, blockchain-anchored proof section, and the "Not a Bankable Audit" limitation; it does not claim "Verified on Stellar" when unanchored. | 4.4 LLM boundary: model output treated as financial advice. |
+| `test_public_workbook_exposes_audit_trail` | The five-sheet workbook `Summary` carries report ID, generation time, schema version, SHA-256, Testnet network, contract ID, screening hash, Merkle root, anchor status, transaction field, on-chain leaf, and anchor timestamp. | 4.3 Data and privacy: report contains sensitive assumptions. |
+| `test_anchored_report_updates_public_artifacts` | After an anchored status update, the public report, PDF, and workbook expose the transaction hash and Stellar Explorer link. | 4.3 Data and privacy: evidence rows tampered with. |
+
+These tests use an in-memory report repository. They verify application metadata
+and rendering, not a live Testnet invocation. The live register/verify smoke test
+was performed manually during the D5 deployment and is recorded in
+`docs/SPRINT_11[D5]_REPORT.md`.
 
 ## D3 deliverable — new integration tests
 
@@ -28,10 +73,24 @@ This inventory is the audit evidence that integration tests exist and have been 
 | `backend/tests/integration/test_market_prices_flow.py` | 1 | Covers market prices feeding unchanged into the TEA flow. |
 | `backend/tests/integration/test_tea_flow.py` | 2 | Covers the golden TEA flow result and null payback for an unprofitable flow. |
 
-Existing integration tests: 17. D3 adds 10, for 27 total.
+## Totals
 
-Whitelist coverage exists outside this directory: `backend/tests/whitelist/test_whitelist_service.py` and `backend/tests/db/test_public_good_whitelist_migration.py`. No whitelist-specific test file exists under `backend/tests/integration/`.
+| Group | Tests |
+|---|---:|
+| Existing integration tests | 17 |
+| D3 benchmark and validator tests | 10 |
+| Sprint 12 audit-trail tests | 6 |
+| **Integration total** | **33** |
 
-## Sprint 12 placeholder
+Full-suite totals are higher: 723 backend tests and 87 frontend tests.
 
-Sprint 12 will complete this inventory: coverage annotation per test, execution evidence per sprint, and a cross-reference to threat-model items.
+## Coverage notes and gaps
+
+- Whitelist coverage exists outside this directory:
+  `backend/tests/whitelist/test_whitelist_service.py` and
+  `backend/tests/db/test_public_good_whitelist_migration.py`. No
+  whitelist-specific test file exists under `backend/tests/integration/`.
+- The audit-trail tests do not call Stellar Testnet. Live chain behavior is
+  covered by the manual D5 smoke test and the backend anchor-command tests.
+- A paid external audit is still pending. This inventory is evidence of internal
+  test coverage, not an audit opinion.

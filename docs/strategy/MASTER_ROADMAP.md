@@ -1,131 +1,214 @@
-# Valoris Master Roadmap & Commercial Strategy
+# Valoris Master Roadmap and Commercial Strategy
 
-## PART 1: CTO Architectural Blueprint
+> **Plain-English glossary**
+> - **Fast AI prediction model (surrogate model):** a model trained to approximate slower physics simulations.
+> - **Financial screening engine (techno-economic analysis, TEA):** the cost and return calculator.
+> - **Cryptographic commitment chain (Merkle audit trail):** a chain of fingerprints that makes tampering detectable.
+> - **On-chain evidence ledger (Soroban):** the Stellar smart contract that stores a screening fingerprint.
+> - **Real-world asset tokenization (RWA):** turning a verified claim into a tradeable digital token. This is future work.
 
-**Product Name:** Valoris (Internal Engineering Codename: *ODRM-Copilot / Syngas Shovel*)
-**Core Value Proposition:** A B2B SaaS platform that uses Surrogate AI and Agentic workflows to predict, optimize, and financially model Oxy-Dry Reforming of Methane (ODRM). 
-Valoris is designed as a regulator-agnostic "Action Layer" that sits on top of any public methane-detection source — turning satellite-detected emissions into profitable business cases. NOGIET-style (Nigerian Oil and Gas Industry Emission Tracker) emission tracking is one example of an upstream detection source, not a required integration.
+## Part 1: Architecture Blueprint
 
-### 1. The Tech Stack
-*   **Frontend:** Next.js (React), Tailwind CSS, TanStack Query, React-Markdown.
-*   **Backend API:** FastAPI (Python).
-*   **Data Layer:** PostgreSQL, Parquet.
-*   **Machine Learning:** XGBoost.
-*   **Agentic Layer:** LangChain, `langchain-google-genai`.
-*   **The Evidence Chain:** A Merkle-tree based logging system for immutable ESG/Carbon reports and tokenization.
+**Product name:** Valoris (internal engineering codename: ODRM-Copilot / Syngas Shovel)
 
-### 2. System Flow
-1.  **Detection:** A public satellite system surfaces a methane hotspot at Site A. Valoris accepts any `DetectionSource` that returns schema-compliant hotspot data; NOGIET-style is one example adapter.
-2.  **User Input:** The operator (or an accredited researcher, NGO, or regulator in the public-good tier) opens Valoris and inputs the site's conditions.
-3.  **Agent Orchestrator:** Parses intent, validates physics bounds.
-4.  **Surrogate Model:** Runs inference in <50ms (predicting CH4 Conversion, Syngas Yield).
-5.  **TEA Engine:** Calculates the financial ROI based on current gas prices and carbon credit values.
-6.  **Output:** A dashboard with the optimal operating parameters, risk warnings, and an ESG report proving the **Economic Solution** to the detected emission.
+**Core value proposition:** a B2B SaaS platform that uses a fast AI prediction
+model (surrogate model) and agentic workflows to predict, optimize, and financially
+screen Oxy-Dry Reforming of Methane (ODRM). Valoris is designed as a
+regulator-agnostic "action layer" that sits on top of any public methane-detection
+source, turning satellite-detected emissions into first-pass business cases.
+NOGIET-style (Nigerian Oil and Gas Industry Emission Tracker) tracking is one
+example upstream source, not a required integration.
 
----
+### 1. Tech stack
 
-## PART 2: PMBOK Governance & Commercial Model
+- **Frontend:** Next.js (React), Tailwind CSS, TanStack Query, React-Markdown.
+- **Backend API:** FastAPI (Python).
+- **Data layer:** PostgreSQL, Parquet.
+- **Machine learning:** XGBoost.
+- **Agentic layer:** LangChain, `langchain-google-genai`.
+- **Evidence chain:** a single-leaf cryptographic commitment chain for
+  tamper-evident ESG reports; on-chain anchoring on Stellar Testnet.
 
-**Blue Ocean Strategy (Shovel-and-Picks):**
-We sell the "picks" (software optimization) to the "miners" (plant operators). We do not own the physical reactors; we own the intelligence that makes them profitable. 
+### 2. System flow
 
-### The 3-Phase Commercial Strategy
-Valoris is not a standalone SaaS. It is a regulatory-alignment strategy designed for national-scale use cases.
+1. **Detection.** A public satellite system surfaces a methane hotspot at Site A.
+   Valoris accepts any `DetectionSource` that returns schema-compliant hotspot
+   data; the NOGIET-style adapter is one example.
+2. **User input.** An operator (or an accredited researcher, NGO, or regulator in
+   the public-good tier) opens Valoris and enters the site's conditions.
+3. **Agent orchestrator.** Parses intent and validates physics bounds.
+4. **Surrogate model.** Runs inference quickly (design target: milliseconds) to
+   predict methane conversion and syngas yield.
+5. **TEA engine.** Calculates a first-pass ROI and payback based on the configured
+   gas and carbon prices. Prices are currently cached mock fixtures, not a live
+   feed.
+6. **Output.** A dashboard with operating parameters, risk warnings, and an ESG
+   report documenting the first-pass economic case for the detected emission.
 
-Public-Good Tier (whitelist): Valoris operates a self-service whitelist that grants free access to the dashboard and ESG export for **(a) NGFCP PAFG permit holders who prove their permit,** **(b) accredited university researchers,** **(c) NGOs,** and **(d) regulators.** 
-No bilateral agreement required. The whitelist is the mechanism by which Valoris serves the public good without claiming a regulator partnership.
+## Part 2: Governance and Commercial Model
 
-**Status note:** Valoris has no signed agreement with NUPRC, NOGIET, or any NGFCP (Nigerian Gas Flare Commercialisation Programme) operator at this writing. References to NUPRC, NOGIET, and the 28 NGFCP PAFG (Permits to Access Flare Gas) holders describe public programs and target use cases.
+**Blue Ocean strategy (shovels and picks):** we sell the "picks" (software
+optimization) to the "miners" (plant operators). We do not own the physical
+reactors; we own the intelligence that makes them profitable.
 
-*   **Phase 1: The Pilot Integration Mandate (Current)**
-    *   *Target use case:* NGFCP permit holders and a regulatory dashboard aligned with NOGIET's mission.
-    *   *Offer:* Train our AI on their real-world historical data and provide a Regulatory Dashboard to track compliance.
-    *   *Revenue:* A Pilot Mandate Grant (non-dilutive funding).
-    *   *Purpose:* Prove technical feasibility on real-world "dirty gas" and establish Valoris as the regulatory standard.
-    
-*   **Phase 2: The National Integration (Post-Pilot)**
-    *   *Target use case:* National rollout aligned with NOGIET and the 28 PAFG holders issued under NGFCP.
-    *   *Offer:* Designed for integration with a NOGIET-style platform; onboarding of NGFCP operators at scale.
-    *   *Revenue:* Annual government licensing fee + B2B SaaS subscriptions from the operators.
-    *   *Purpose:* Ecosystem fit. We are positioned to become a candidate "Regulatory Command Center" for Nigeria if and when the regulator elects national rollout. 
+### The 3-phase commercial strategy
 
-*   **Phase 3: Operational Intelligence & Cryptographic ESG (Tokenization)**
-    *   *Target:* International ESG Investors & Global South Operators.
-    *   *Offer:* Predictive Maintenance and **Tamper-Proof Carbon Credits** (Merkle-tree verified and tokenized on-chain using Stellar's Soroban smart contracts for protocol-level compliance).
-    *   *Revenue:* Premium SaaS tier + transaction fees on verified, tradeable carbon credits.
-    *   *Purpose:* Global expansion, unlocking international liquidity for African carbon credits through regulated, compliant RWA tokenization.
+Valoris is not a standalone SaaS. It is a regulatory-alignment strategy designed
+for national-scale use cases.
 
-### Risk Register (Probability-Impact)
-| Risk ID | Risk Description | Prob | Impact | Score | Mitigation |
+**Public-good tier (whitelist):** Valoris operates a self-service whitelist that
+grants free access to the dashboard and ESG export for **(a) NGFCP PAFG permit
+holders who prove their permit, (b) accredited university researchers, (c) NGOs,
+and (d) regulators.** No bilateral agreement is required. The whitelist is the
+mechanism by which Valoris serves the public good without claiming a regulator
+partnership.
+
+**Status note:** Valoris has no signed agreement with NUPRC, NOGIET, or any NGFCP
+(Nigerian Gas Flare Commercialisation Programme) operator at this writing.
+References to NUPRC, NOGIET, and the 28 NGFCP PAFG (Permits to Access Flare Gas)
+holders describe public programs and target use cases.
+
+- **Phase 1: Pilot integration mandate (current).**
+  - *Target use case:* NGFCP permit holders and a compliance dashboard aligned
+    with NOGIET's mission.
+  - *Offer:* train the model on real-world historical data and provide a
+    regulatory dashboard to track compliance.
+  - *Revenue:* a pilot mandate grant (non-dilutive funding).
+  - *Purpose:* prove technical feasibility on real-world "dirty gas" and establish
+    Valoris as a candidate standard.
+- **Phase 2: National integration (post-pilot).**
+  - *Target use case:* national rollout aligned with NOGIET and the 28 PAFG
+    holders issued under NGFCP.
+  - *Offer:* designed for integration with a NOGIET-style platform; onboarding of
+    NGFCP operators at scale.
+  - *Revenue:* potential annual government licensing fee plus B2B SaaS
+    subscriptions from operators.
+  - *Purpose:* ecosystem fit. Valoris is positioned as a candidate "regulatory
+    command center" if and when a regulator elects national rollout.
+- **Phase 3: Operational intelligence and cryptographic ESG (future).**
+  - *Target:* international ESG investors and Global South operators.
+  - *Offer:* predictive maintenance and tamper-evident carbon-credit records,
+    with real-world-asset (RWA) tokenization on Stellar/Soroban as research-stage
+    work.
+  - *Revenue:* premium SaaS tier plus transaction fees on verified credits, if
+    and when that market activity is implemented.
+  - *Purpose:* global expansion and deeper liquidity for African carbon credits.
+
+Phase 3 is not implemented. Valoris does not currently issue, verify, or trade
+carbon credits or tokens.
+
+### Risk register (probability-impact)
+
+| Risk ID | Risk description | Prob | Impact | Score | Mitigation |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **R-001** | Data Scarcity (No real simulator data) | 3 | 4 | 12 | Use the Kahobe thesis data to bootstrap, then retrain during the Phase 1 Pilot. |
-| **R-002** | Agent Hallucination | 2 | 5 | 10 | Hard-coded physics guardrails. The LLM cannot pass data to the ML model unless it fits a strict schema. |
-| **R-003** | User Trust (Engineers don't trust AI) | 4 | 3 | 12 | Show the "Evidence Chain" and utilize strict schemas to prove the math is auditable. |
+| **R-001** | Data scarcity (no real simulator data) | 3 | 4 | 12 | Use the Kahobe thesis dataset to bootstrap, then retrain during the Phase 1 pilot. |
+| **R-002** | Agent hallucination | 2 | 5 | 10 | Hard-coded physics guardrails. The LLM cannot pass data to the ML model unless it fits a strict schema. |
+| **R-003** | User trust (engineers do not trust AI) | 4 | 3 | 12 | Show the evidence chain and use strict schemas to prove the math is auditable. |
+| **R-004** | Claim drift between docs and code | 3 | 4 | 12 | Every capability claim must point to a test, workflow, tag, or source file; stale claims are treated as defects. |
+| **R-005** | Testnet reset or contract drift | 3 | 3 | 9 | Pin the contract ID and build attestation in docs; reverify the release before external review. |
 
----
+## Part 3: Sprint Execution Roadmap
 
-## PART 3: Sprint Execution Roadmap
+### Sprints 1-8 (Complete)
 
-### 🟢 Sprints 1–7 (Complete)
-Data Engineering, ML Surrogate, TEA Engine, UI/Market Data/Evidence Chain, Agentic Orchestrator, ESG Export, Beta Launch & Hardening. See `docs/SPRINT_*_REPORT.md` for each.
+Data engineering, ML surrogate, TEA engine, UI/market data/evidence chain, agentic
+orchestrator, ESG export, beta launch and hardening, and multi-turn memory. The
+chat endpoint accepts a `messages[]` array and trims context to prevent token
+overflow. See `docs/SPRINT_*_REPORT.md` for each sprint.
 
-### 🟢 Sprint 8 (Complete): Multi-Turn Memory & Agent Context
-The `/api/v1/chat` endpoint accepts a `messages[]` array. Backend trims context to prevent token overflow. Report: `docs/SPRINT_8_REPORT.md`.
+### Sprint 9 (Deferred): Predictive Maintenance
 
-### 🟡 Sprint 9 (In progress): Detection-Adapter Foundation & Predictive Maintenance
-**Goal:** Build the regulator-agnostic detection adapter and predictive-maintenance UI. Real-data ingestion remains blocked, but the interface and mock adapter ship.
+The original Sprint 9 bundled the detection-adapter foundation, a
+predictive-maintenance UI, and security hardening. Those pieces were split:
 
-**Deliverables:**
-1. `DetectionSource` interface (pluggable, async). Unit tests for interface; mock adapter returns fixture data.
-2. Mock NOGIET-style adapter that returns schema-compliant hotspot lists. Documented as example, not integration.
-3. Predictive Maintenance UI panel: Carbon-risk >80% triggers warning banner. Tested in Vitest.
-4. **Security hardening** carried over from legacy SECURITY.md: RBAC, Refresh Tokens, CSP, MFA for admins, Redis-backed JWT revocation.
-5. Real-data adapter: explicitly out of scope, documented as future work requiring a formal data agreement.
+- the `DetectionSource` interface and mock NOGIET-style adapter shipped in
+  Sprint 10;
+- security hardening shipped in Sprint 12; and
+- the predictive-maintenance UI remains future work. The dashboard currently
+  shows a roadmap banner, not a working maintenance panel.
 
-**Gate:** Sprint 9 complete when interface, mock adapter, UI panel, and security hardening have passing tests. Real-data adapter does not block completion.
+Real-data ingestion remains blocked on a formal data agreement.
 
-### 🟡 Sprint 10 (Planned): Open Public-Good Dashboard + Verifiable ESG Export
-**Goal:** Ship the Mozilla Q1 "Public Release" milestone deliverables.
+### Sprint 10 (Complete): Public-Good Dashboard and Verifiable ESG Export
 
-**Deliverables:**
-1. Whitelist access flow: application, vetting against public-good criteria, dashboard provisioning. Backend endpoints and frontend form. Tested.
-2. Merkle-tree ESG audit trail: each screening produces a hash chain; verifier endpoint. Tested.
-3. Open benchmark publication: dataset, validator, baseline XGBoost model packaged for public release. MIT license. Documented reproduction steps.
-4. Detection adapter wired into dashboard: dashboard shows hotspots from any `DetectionSource`; mock shown by default.
+- Whitelist application, vetting, and provisioning flow, with backend endpoints
+  and a frontend form.
+- Single-leaf cryptographic evidence chain: each screening produces a screening
+  hash and commitment; a verifier endpoint checks it.
+- Open benchmark publication: dataset, validator, and baseline XGBoost model
+  under the MIT license, released as `v1.0-benchmark`.
+- Detection adapter wired into the dashboard, with synthetic hotspots clearly
+  labeled.
 
-**Gate:** Sprint 10 complete when all four deliverables are tested and the open benchmark is published to GitHub with a versioned release tag.
+Evidence: `docs/SPRINT_10D_REPORT.md`,
+`docs/SPRINT_11D2A_REPORT.md`, `docs/SPRINT_11D3_REPORT.md`,
+`docs/SPRINT_11D4_REPORT.md`.
 
-### 🟡 Sprint 11 (Planned): Open Educational Layer + RWA Prototype
-**Goal:** Mozilla Q2–Q4 deliverables plus research-stage tokenization prototype.
+### Sprint 11 (Complete, re-scoped): Public-Good Intelligence Layer
 
-**Deliverables:**
-1. Tutorials and video-guide scripts in `docs/tutorials/`, validated by a new user following them.
-2. Workshop materials: slide deck and facilitator guide for Nigerian universities and regulator training.
-3. Feedback capture pipeline: endpoint and UI that feed the v1.0 backlog.
-4. RWA tokenization prototype on Stellar/Soroban: proof-of-concept contract, documented as research output, not product.
+- Cryptographic provenance workbook and CSV export for the evidence chain.
+- Open benchmark publication and reproduction guide.
+- Detection hotspots API and dashboard wiring.
+- Soroban Evidence Registry prototype deployed to Stellar Testnet, with
+  cross-language hash parity and on-chain register/verify smoke tests.
 
-**Gate:** Sprint 11 complete when tutorials are validated, workshops materials are drafted, feedback pipeline is tested, and the tokenization prototype is documented.
+The original educational-layer items (tutorials, workshop deck, feedback capture)
+were not delivered in this sprint and remain roadmap items.
 
-### 🟡 Sprint 12 (Planned): Security & Audit Readiness Sprint
+Evidence: `docs/SPRINT_11D2A_REPORT.md`, `docs/SPRINT_11D3_REPORT.md`,
+`docs/SPRINT_11D4_REPORT.md`, `docs/SPRINT_11[D5]_REPORT.md`.
 
-**Goal:** Produce all mandatory and bonus evidence required by the Audit Readiness Checklist across the entire codebase (Sprints 1–11). This sprint audits retroactively, not incrementally — every past deliverable is evaluated against the current standard.
+### Sprint 12 (Complete): Security and Audit Readiness
 
-**Deliverables:**
+Sprint 12 closed the external-release gate through five stages:
 
-1. `docs/THREAT_MODEL.md` — full threat model covering LLM prompt path, evidence chain, auth flow, whitelist verification, API surface, Soroban contract (D5), and detection adapter boundary. Enumerated threats with severity, mitigation, residual risk, and remediation plan.
-2. `docs/DATAFLOW.md` — dataflow diagram with trust boundaries (browser/server, server/DB, server/LLM provider, server/Soroban, external detection source) and data entities (user, screening, evidence leaf, batch, hotspot, permit, whitelist record).
-3. `docs/SECURITY_SCANS/` — outputs from `pip-audit`, `npm audit`, `cargo-audit`, `bandit`, dated within 30 days of release, with remediation notes.
-4. Repo hygiene pass — CONTRIBUTING.md, CODE_OF_CONDUCT.md, root README navigation, dead-code removal, naming consistency.
-5. `docs/INTEGRATION_TESTS.md` — inventory of every integration test, coverage area, and execution evidence.
-6. `docs/AUDIT_READINESS.md` — self-assessment mapping all 11 checklist items to repo evidence.
+- **Gate 0:** UX polish (units, overrides, legends, preset fixes).
+- **Gate 1:** removed the market-data contradiction between PDF and UI.
+- **Gate 2:** security hardening, a STRIDE skill, six-scanner CI, and the
+  audit-trail test matrix.
+- **Gate 3:** accessible documentation rewrite for reviewers.
+- **Gate 4:** final Testnet redeploy and build attestation `v1.0.1`.
 
-**Gate:** Sprint 12 complete when all 11 items have evidence, tooling scans are current, and the self-assessment confirms compliance. **External release or tag is blocked until Sprint 12 closes.**
+Supporting evidence includes `docs/THREAT_MODEL.md`, `docs/DATAFLOW.md`,
+`docs/SECURITY.md`, and `docs/INTEGRATION_TESTS.md`. The external release gate is
+closed: `v1.0.1` is published.
 
----
+### Remaining roadmap
 
-## PART 4: Dual Funding Strategy & Public Good
-Valoris operates a dual-layer architecture that appeals to both non-profit public-good funders and commercial venture accelerators.
+| Item | Status | Notes |
+|---|---|---|
+| Predictive-maintenance UI | Planned | Roadmap banner only today; no working panel. |
+| Educational tutorials and workshop materials | Planned | No `docs/tutorials/` content yet. |
+| Feedback capture pipeline | Planned | Not implemented. |
+| Paid external security audit | Planned | Required before Mainnet. |
+| Mainnet deployment | Planned | Post-audit work. |
+| RWA tokenization and credit issuance | Research-stage | Not implemented; no credits or tokens are issued. |
 
-*   **Public Goods Grants:** We pursue non-dilutive grants to fund the open-source benchmark, the 10,000-scenario dataset, educational materials, and community workshops. These are permanent public goods for the Global South, ensuring that local researchers and regulators always have free access to the fundamental physics tools.
-*   **Commercial Accelerators:** We pursue commercial funding (SAFE notes, equity) to fund the proprietary SaaS engine, the tokenization roadmap (Stellar/Soroban), and our prospective national regulator's pilot. These are the revenue engines that ensure the company can sustain itself, pay salaries, and scale globally.
-*   *The Synergy:* The open-source foundation acts as a massive "freemium" acquisition funnel. Researchers who learn on the free MIT tool graduate to the proprietary SaaS when they enter the workforce. The commercial engine then funds the continued maintenance of the public good.
+## Part 4: Dual Funding Strategy and Public Good
+
+Valoris operates a dual-layer architecture that appeals to both non-profit
+public-good funders and commercial venture accelerators.
+
+- **Public goods grants.** We pursue non-dilutive grants to fund the open-source
+  benchmark, the 10,000-scenario dataset, educational materials, and community
+  workshops. These are permanent public goods for the Global South, ensuring that
+  local researchers and regulators always have free access to the fundamental
+  physics tools.
+- **Commercial accelerators.** We pursue commercial funding (SAFE notes, equity)
+  to fund the proprietary SaaS engine, the tokenization roadmap
+  (Stellar/Soroban), and a prospective national regulator's pilot. These are the
+  revenue engines intended to sustain the company and scale globally.
+- **The synergy.** The open-source foundation acts as a freemium acquisition
+  funnel. Researchers who learn on the free MIT tool can graduate to the
+  proprietary SaaS when they enter the workforce. The commercial engine then
+  funds continued maintenance of the public good.
+
+## How to audit this document
+
+- Sprint reports: `docs/SPRINT_*_REPORT.md`.
+- Current deployment and evidence status: `README.md`,
+  `docs/STELLAR_INTEGRATION.md`.
+- Funding milestones: `docs/SCF_MILESTONE_PLAN.md`.
+- Security evidence: `docs/THREAT_MODEL.md`, `docs/DATAFLOW.md`,
+  `docs/SECURITY.md`, `.github/workflows/security.yml`.
+- Test inventory: `docs/INTEGRATION_TESTS.md`.

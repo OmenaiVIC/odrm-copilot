@@ -43,7 +43,7 @@ User = product owner. AI = Lead Systems Architect. 5 phases:
 ## 4. Sprint Execution Summary (Proof of Work)
 
 ### Sprint 11 — COMPLETE
-D2 Merkle-Tree ESG Audit Trail; D2a Cryptographic Provenance Workbook; D3 Open Benchmark (v1.0-benchmark); D4 Detection Dashboard & Map (Leaflet/Esri); D5 Soroban Evidence Registry (Testnet `CBARVWQJGOUIUAR5MYTSBJARV3VIQF5FPXGTHF73BM5XPOF24IIOSXXH`, WASM `7f56b74d...`).
+D2 Merkle-Tree ESG Audit Trail; D2a Cryptographic Provenance Workbook; D3 Open Benchmark (v1.0-benchmark); D4 Detection Dashboard & Map (Leaflet/Esri); D5 Soroban Evidence Registry (Testnet `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`, WASM `02762a3d...`; release `v1.0.1`).
 
 ### Sprint 12A: Zero Runway Deployment — COMPLETE
 Vercel `https://odrm-copilot.vercel.app` | Render `https://valoris-api-dzaz.onrender.com` | Neon Postgres. Cross-site auth, model predictions, TEA PDF all working in production.
@@ -68,8 +68,8 @@ Default interactive form was still producing 152.72% ROI / 8 mo on first click (
 
 ## 5. Active State & Local Environment
 **OS:** Windows / PowerShell (ZBOOK 15 G5). **DB:** SQLite local (`backend/odrm.db`), Neon for prod parity. **Alembic head:** `0005_reports`.
-**Tests:** 674 backend, 68 frontend. **MCPs:** stellar-docs, stellar-raven.
-**Live URLs:** frontend `https://odrm-copilot.vercel.app` | backend `https://valoris-api-dzaz.onrender.com` | contract `CB52A...` (testnet).
+**Tests:** 723 backend, 87 frontend. **MCPs:** stellar-docs, stellar-raven.
+**Live URLs:** frontend `https://odrm-copilot.vercel.app` | backend `https://valoris-api-dzaz.onrender.com` | contract `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE` (testnet).
 
 **Bring-up (3 commands):**
 ```powershell
@@ -89,7 +89,7 @@ Default interactive form was still producing 152.72% ROI / 8 mo on first click (
 **Next.js 16.4.3 → 16.4.6** (build/test/typecheck evidence).
 **Env-driven config:** cors_origins from env only (revert hardcoded config.py default); make database_url absolute/consistent CLI↔app.
 **D4 real map integration test** (currently mocks MapContainer/TileLayer).
-**SEP-0055:** upgrade stellar-cli for verify OR document interim audit position.
+**SEP-0055:** resolved — reviewer rebuild steps and the matching build attestation are documented in `docs/STELLAR_INTEGRATION.md`.
 **Rust CI/CD:** .github/workflows/contracts.yml (fmt, clippy, test, build, audit).
 
 ### B. Sprint 12C: Consolidated Audit & Readiness (BEFORE applications)

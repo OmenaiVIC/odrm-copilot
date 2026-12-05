@@ -6,38 +6,46 @@ Internal engineering codename: **ODRM-Copilot**.
 
 Valoris helps operators, regulators, researchers, and funders move from a methane hotspot to a first-pass techno-economic case and a tamper-evident record of how that case was produced. It is a screening tool and evidence layer, not a reactor design package or a carbon-credit registry.
 
+> **Plain-English glossary**
+> - **Screening:** a fast first-pass calculation, not a detailed engineering design or a bankable audit.
+> - **Standardized report file (canonical payload):** the exact machine-readable report whose fingerprint is recorded.
+> - **Digital fingerprint (SHA-256):** a 64-character code that changes if the report changes.
+> - **Cryptographic seal (Merkle commitment):** a fingerprint of the screening data recorded on a blockchain.
+> - **Financial screening engine (techno-economic analysis, TEA):** the deterministic cost and return calculator.
+> - **Stellar's testing network (Testnet):** a public practice network, not Mainnet and not a real-value guarantee.
+
 ## What Valoris is / is NOT
 
 ### What it is
 
-- **A fast screening environment.** It combines a surrogate model for Oxy-Dry Reforming of Methane (ODRM) with a deterministic techno-economic analysis (TEA) engine.
+- **A fast screening environment.** It combines a fast AI prediction model (surrogate model) for Oxy-Dry Reforming of Methane (ODRM) with a deterministic financial screening engine (techno-economic analysis, TEA).
 - **A transparent financial first pass.** It shows the assumptions, warnings, and formulas behind each result so an engineer or reviewer can challenge them.
-- **A cryptographic evidence trail.** It creates a canonical report payload, a SHA-256 integrity digest, and a single-leaf Merkle commitment that can be anchored on Stellar Testnet.
+- **A cryptographic evidence trail.** It creates a standardized report file (canonical payload), a digital fingerprint (SHA-256), and a single-leaf cryptographic seal (Merkle commitment) that can be recorded on Stellar's testing network (Testnet).
 - **A public-good benchmark.** The synthetic data generator, schema validator, and baseline benchmark are MIT-licensed and reproducible.
-- **A detection-source-agnostic integration layer.** It accepts schema-compliant hotspot data from any `DetectionSource`; NOGIET-style detection is one example, not a required integration.
+- **A plug-in detection layer.** It accepts schema-compliant hotspot data from any plug-in connector (`DetectionSource`); NOGIET-style detection is one example, not a required integration.
+- **A current Testnet record.** The current build is recorded on Stellar Testnet under contract `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`, and release `v1.0.1` carries a matching build attestation: a signed public record that the published code produced the deployed contract file.
 
 ### What it is NOT
 
-- **Not a replacement for Aspen HYSYS or detailed process design.** The surrogate model is for screening, not final equipment sizing, safety engineering, or detailed reactor design.
+- **Not a replacement for Aspen HYSYS or detailed process design.** The prediction model is for screening, not final equipment sizing, safety engineering, or detailed reactor design.
 - **Not investment-grade financial advice.** The TEA engine excludes taxes, financing, inflation, and variable OPEX. It is a first-pass screen, not a bankable feasibility study.
 - **Not a carbon registry or carbon-credit issuer.** Valoris does not issue, trade, or retire carbon credits. The current evidence trail is not a verified carbon credit.
 - **Not a live satellite or NOGIET feed.** The map currently uses six synthetic fixtures. A real-data adapter requires a formal data agreement.
 - **Not a live market-data service.** Market prices come from a cached mock fixture for screening purposes. Live external feeds are not integrated.
 - **Not a signed NUPRC, NOGIET, or NGFCP partnership.** References to those programs describe public programs and target use cases. Valoris has no signed agreement with NUPRC, NOGIET, or any NGFCP permit holder at this writing.
 - **Not a production Mainnet system.** Stellar anchoring is on Testnet. Mainnet deployment is post-audit work.
-- **Not yet re-attested on Testnet.** The current Testnet deployment predates the final re-attestation. A redeploy is pending (Gate 4) and will be documented when it happens.
 
 ## How it fits together
 
-1. **Detect.** A `DetectionSource` returns hotspot data. The demo adapter returns six synthetic Niger Delta fixtures.
-2. **Screen.** The surrogate model predicts methane conversion and syngas yield. The deterministic TEA engine turns those predictions into a first-pass ROI and payback estimate.
-3. **Record.** The report service writes a canonical JSON payload and a SHA-256 digest. The evidence layer commits a Merkle root for the screening hash.
-4. **Anchor.** The anchor service can register the screening evidence on a Soroban Evidence Registry on Stellar Testnet.
+1. **Detect.** A plug-in connector (`DetectionSource`) returns hotspot data. The demo adapter returns six synthetic Niger Delta fixtures.
+2. **Screen.** The fast AI prediction model (surrogate model) predicts methane conversion and syngas yield. The deterministic financial screening engine (TEA) turns those predictions into a first-pass ROI and payback estimate.
+3. **Record.** The report service writes a standardized report file (canonical JSON payload) and a digital fingerprint (SHA-256). The evidence layer seals the screening hash into a single-leaf cryptographic commitment (Merkle root).
+4. **Anchor.** The anchor service can register the screening evidence in an on-chain evidence ledger (Soroban Evidence Registry) on Stellar Testnet.
 5. **Share.** The public report page, PDF, and regulatory workbook expose the result and its audit metadata without requiring an authenticated dashboard session.
 
 ## 1. Detection map
 
-The dashboard shows six synthetic `mock-nogiet-*` hotspots in the Niger Delta. The map is a working integration surface for any schema-compliant `DetectionSource`: selecting a hotspot loads a validated financial profile so a reviewer can run a screening without manually entering every assumption.
+The dashboard shows six synthetic `mock-nogiet-*` hotspots in the Niger Delta. The map is a working integration surface for any schema-compliant plug-in connector (`DetectionSource`): selecting a hotspot loads a validated financial profile so a reviewer can run a screening without manually entering every assumption.
 
 **Limitation:** This is demo data, not a live satellite or NOGIET feed. A real-data adapter requires a formal data agreement.
 
@@ -50,7 +58,7 @@ The dashboard shows six synthetic `mock-nogiet-*` hotspots in the Niger Delta. T
 
 ## 2. Screening and techno-economic analysis
 
-The screening flow accepts either a direct feed rate and CAPEX or physics-based inputs such as flare volume, methane concentration, and capacity; physics-based inputs take precedence over manual overrides. The surrogate model predicts methane conversion and syngas yield per mole of methane fed, and the deterministic TEA engine turns those predictions into annual revenue, carbon-credit value when a CO2 utilization fraction is supplied, annual net cash flow, ROI, payback, and parametric CAPEX using the Six-Tenths Rule with an optional location factor. When carbon-credit value is omitted the response carries a `carbon_credit_not_included` warning, and negative cash flow returns `null` payback. The open benchmark uses a 0.90 R² smoke-test gate on the 500-row CI sample and a 0.95 R² acceptance gate on the 10,000-row dataset; the reproduction guide is the source of truth.
+The screening flow accepts either a direct feed rate and CAPEX or physics-based inputs such as flare volume, methane concentration, and capacity; physics-based inputs take precedence over manual overrides. The fast AI prediction model (surrogate model) predicts methane conversion and syngas yield per mole of methane fed, and the deterministic financial screening engine (TEA) turns those predictions into annual revenue, carbon-credit value when a CO2 utilization fraction is supplied, annual net cash flow, ROI, payback, and parametric CAPEX using the Six-Tenths Rule (an engineering cost-estimating rule) with an optional location factor. When carbon-credit value is omitted the response carries a `carbon_credit_not_included` warning, and negative cash flow returns `null` payback. The open benchmark uses a 0.90 goodness-of-fit (R²) smoke-test gate on the 500-row CI sample and a 0.95 R² acceptance gate on the 10,000-row dataset; the reproduction guide is the source of truth.
 
 Market prices are a cached mock fixture (`is_mock=true`, source `mock-fixture-v1`) with a visible `MOCK DATA` label. They are not a live feed.
 
@@ -66,9 +74,9 @@ Market prices are a cached mock fixture (`is_mock=true`, source `mock-fixture-v1
 
 ## 3. ESG report
 
-Every screening report is built from a canonical payload and a SHA-256 digest. The PDF includes the assumptions, results, warnings, legal limitations, and the audit metadata needed to inspect the record. When an anchor transaction is present, the PDF and public report can show the Stellar Testnet transaction link; otherwise they show the pending or failed state rather than claiming verification. The public report page also includes a browser-side trust check: the browser recomputes the SHA-256 digest of the canonical payload and compares it with the published digest.
+Every screening report is built from a standardized report file (canonical payload) and a digital fingerprint (SHA-256). The PDF includes the assumptions, results, warnings, legal limitations, and the audit metadata needed to inspect the record. When an anchor transaction is present, the PDF and public report can show the Stellar Testnet transaction link; otherwise they show the pending or failed state rather than claiming verification. The public report page also includes a browser-side trust check: the browser recomputes the digital fingerprint (SHA-256) of the standardized report file and compares it with the published fingerprint.
 
-**Limitation:** The browser check proves the displayed payload matches the digest. It is not an independent audit or on-chain proof, and the report is not a bankable audit, an audited financial statement, or a verified carbon credit.
+**Limitation:** The browser check proves the displayed payload matches the fingerprint. It is not an independent audit or on-chain proof, and the report is not a bankable audit, an audited financial statement, or a verified carbon credit.
 
 **How to audit this**
 
@@ -80,9 +88,9 @@ Every screening report is built from a canonical payload and a SHA-256 digest. T
 
 ## 4. Regulatory workbook
 
-The regulatory workbook is a cryptographic provenance tool, not a financial dashboard. Its `Summary`, `Financials`, `Assumptions`, `Cryptographic Audit`, and `Canonical Payload` sheets expose the report SHA-256 digest, the screening hash, the single-leaf Merkle commitment, the anchor status and transaction when present, and a public verification URL when a public report exists. It requires a persisted report row; an orphaned or manually edited workbook is outside the supported audit flow.
+The per-report regulatory workbook is a cryptographic provenance tool, not a financial dashboard. Its `Summary`, `Financials`, `Assumptions`, `Cryptographic Audit`, and `Canonical Payload` sheets expose the report SHA-256 digest, the screening hash, the single-leaf Merkle commitment, the anchor status and transaction when present, and a Stellar Explorer link when an anchor transaction exists. It requires a persisted report row; an orphaned or manually edited workbook is outside the supported audit flow. A separate batch-export workbook, described in `docs/REGULATORY_WORKBOOK.md`, covers row-level evidence exports.
 
-**Limitation:** The workbook does not store operator, site, financial, or CO2 data as a separate evidence schema. Its `Summary` currently derives the displayed leaf from the report SHA-256, while the anchor service registers the screening hash, so use the screening hash as the on-chain commitment and treat the `Summary` leaf as a report artifact.
+**Limitation:** The bulk evidence export does not store operator, site, financial, or CO2 data in the evidence schema; the per-report workbook shows the report's financial snapshot. The `Summary` sheet currently derives the displayed on-chain leaf from the report SHA-256, while the anchor service registers the screening hash, so use the screening hash as the on-chain commitment and treat the `Summary` leaf as a report artifact.
 
 **How to audit this**
 
@@ -93,16 +101,16 @@ The regulatory workbook is a cryptographic provenance tool, not a financial dash
 
 ## 5. Verify on-chain
 
-The evidence layer anchors a screening hash on Stellar Testnet through a single-leaf Evidence Registry; batch proofs are future work. A screening is persisted with a screening hash and Merkle root, the anchor service registers it, the public report exposes the anchor status and transaction, a reviewer can inspect the contract call in Stellar Expert, and the evidence API can verify a screening hash against stored evidence.
+The evidence layer records a screening hash on Stellar Testnet through a single-leaf on-chain evidence ledger (Soroban Evidence Registry); grouped proofs are future work. A screening is persisted with a screening hash and Merkle root, the anchor service registers it, the public report exposes the anchor status and transaction, a reviewer can inspect the contract call in Stellar Expert, and the evidence API can verify a screening hash against stored evidence.
 
-**Limitation:** This is Testnet-only. The current Testnet deployment predates the final re-attestation, and a redeploy is pending (Gate 4). Until that redeploy, verify against the screening hash (the value the anchor service registers), not the `Summary` leaf in the PDF or workbook, which is currently derived from the report SHA-256. This is a tamper-evident record, not a verified carbon credit, a legal attestation, or a guarantee of project performance.
+**Limitation:** This is Testnet-only. The current contract is `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`, with a matching build attestation in release `v1.0.1`. The PDF and workbook `Summary` derive the displayed on-chain leaf from the report SHA-256, while the anchor service registers the screening hash; verify on-chain against the screening hash, not the displayed leaf. This is a known display inconsistency, not a claim that the on-chain record is wrong. The record is tamper-evident, not a verified carbon credit, a legal attestation, or a guarantee of project performance.
 
 **How to audit this**
 
 - Anchor command and status transitions: `backend/tests/unit/test_anchor.py`
 - Evidence verification API: `backend/tests/evidence/test_evidence_api.py`
 - End-to-end anchoring and public report: `backend/tests/integration/test_audit_trail.py`
-- Contract interface, Testnet deployment, and interim audit position: `docs/STELLAR_INTEGRATION.md`
+- Contract interface, Testnet deployment, and build attestation: `docs/STELLAR_INTEGRATION.md`
 
 ## Status and boundaries
 
@@ -113,7 +121,7 @@ The evidence layer anchors a screening hash on Stellar Testnet through a single-
 | Market data | Cached mock fixture with a visible `MOCK DATA` label | No live external price feed |
 | Report | Canonical payload, SHA-256 digest, PDF, public report | No bankable audit or verified carbon credit |
 | Workbook | Five-sheet provenance workbook with audit metadata | No separate financial or emissions ledger |
-| Anchoring | Single-leaf commitment on Stellar Testnet; final redeploy pending (Gate 4) | No Mainnet deployment, batch proof system, or final re-attestation yet |
+| Anchoring | Single-leaf commitment on Stellar Testnet; contract `CAHKR2NW…` and build attestation `v1.0.1` | No Mainnet deployment, grouped proof system, or paid external audit |
 | Partnerships | Public-good whitelist and target-user research | No signed NUPRC, NOGIET, or NGFCP agreement |
 | Agent | Bounded conversation history passed by the browser | No server-side long-term memory or autonomous multi-agent system |
 
@@ -122,8 +130,8 @@ The evidence layer anchors a screening hash on Stellar Testnet through a single-
 - **Frontend:** Next.js 16.4.6, React 19.3.0, Tailwind v4, TanStack Query, Leaflet/react-leaflet.
 - **Backend:** FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic, JWT authentication, rate limiting.
 - **Data:** PostgreSQL in production; SQLite locally; Parquet for the open benchmark.
-- **ML:** XGBoost surrogate models with physics-bounded input validation.
-- **Evidence:** Canonical JSON, SHA-256, Merkle root, PostgreSQL report records, and a Soroban Evidence Registry on Stellar Testnet.
+- **ML:** XGBoost prediction models (surrogate models) with physics-bounded input validation.
+- **Evidence:** Standardized JSON report file (canonical JSON), digital fingerprint (SHA-256), cryptographic seal (Merkle root), PostgreSQL report records, and an on-chain evidence ledger (Soroban Evidence Registry) on Stellar Testnet.
 - **Agent:** LangChain orchestrator with bounded conversation history passed from the browser. The server does not keep a long-term memory store.
 - **API surface:** `/api/v1/predict`, `/api/v1/tea`, `/api/v1/chat`, `/api/v1/report`, `/api/v1/detection/hotspots`, `/api/v1/evidence/verify/{screening_hash}`, and public `/api/v1/report/{report_id}` plus `/pdf` and `/workbook`.
 
@@ -204,8 +212,8 @@ The deployment runbook is `docs/DEPLOYMENT.md`.
 
 ## Documentation map
 
-- `docs/REGULATORY_WORKBOOK.md` — workbook scope, limitations, and commands.
-- `docs/STELLAR_INTEGRATION.md` — contract interface, Testnet deployment, and interim audit position.
+- `docs/REGULATORY_WORKBOOK.md` — per-report and batch-export workbook scope, limitations, and commands.
+- `docs/STELLAR_INTEGRATION.md` — contract interface, Testnet deployment, and build attestation.
 - `docs/BENCHMARK_REPRODUCTION.md` — benchmark data, thresholds, and reproduction steps.
 - `docs/SCF_MILESTONE_PLAN.md` — proposed SCF Build Award milestones and tranches.
 - `docs/STRATEGY.md` — product strategy, differentiators, and boundaries.

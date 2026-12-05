@@ -4,6 +4,8 @@
 **Commit:** `a6fd73d` (Implementation) / Pending Report Commit  
 **Status:** COMPLETE — Deployed to Stellar Testnet  
 
+> **Superseded:** This report records the Sprint 11 deployment described below. The live Testnet contract is now `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE` with WASM `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91` and a matching build attestation in release `v1.0.1`. See `docs/STELLAR_INTEGRATION.md`.
+
 ## 1. Summary
 Successfully implemented, audited, and deployed the `valoris-evidence` Soroban contract to Stellar Testnet. The contract anchors 32-byte evidence commitments for detection records. Cross-language parity between the Python backend (D2) and the Rust contract was verified via normative golden vectors. On-chain smoke tests confirm successful registration and permissionless verification.
 
@@ -49,7 +51,7 @@ Successfully implemented, audited, and deployed the `valoris-evidence` Soroban c
 - **Current state:** Contract deployed; Stellar Lab reports "Unverified Build" (expected — source not yet anchored via an on-chain SEP-0055 attestation).
 - **Tooling evidence:** Installed stellar-cli is v30.0.1. `stellar contract --help` lists subcommands `asset, alias, bindings, build, extend, deploy, fetch, id, info, init, upload, invoke, optimize, read, restore, inspect` — there is NO `verify` subcommand in this version. (Note: stellar-cli is a Rust binary distributed via GitHub releases / cargo install; it is not an npm package.)
 - **Remediation (scheduled for the comprehensive hardening sprint covering Sprints 1–11):** Upgrade stellar-cli to a release exposing SEP-0055 verification (or use the Stellar Lab source-upload flow), then anchor source to repo `https://github.com/OmenaiVIC/odrm-copilot`, commit `7119a78`, path `contracts/valoris-evidence`.
-- **Interim audit position:** The deployed WASM hash `7f56b74dbf59de3e969af9988311d80d58f0e5d05cec0856d121834792b7f730` matches the local build at the pinned commit, and the source is public. This provides equivalent source↔bytecode assurance (any auditor can rebuild and compare) pending the on-chain attestation.
+- **Interim audit position (at the time; superseded — see banner above):** The deployed WASM hash `7f56b74dbf59de3e969af9988311d80d58f0e5d05cec0856d121834792b7f730` matches the local build at the pinned commit, and the source is public. This provides equivalent source↔bytecode assurance (any auditor can rebuild and compare) pending the on-chain attestation.
 
 ### 3.6 Explorer Rendering Note
 - Stellar Lab Contract Spec renders `data_format = "single-value"` for the `EvidenceRegistered` event, while the source code specifies `data_format = "vec"`. This is a cosmetic rendering difference in the explorer's XDR parsing; functional parity and event emission were confirmed via the smoke test transaction logs.

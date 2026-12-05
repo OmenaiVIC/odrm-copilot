@@ -1,5 +1,13 @@
 # SCF Build Award Milestone Plan
 
+> **Plain-English glossary**
+> - **Cryptographic seal (Merkle root):** a fingerprint that seals a set of screening hashes.
+> - **On-chain evidence ledger (Soroban Evidence Registry):** the smart contract that stores screening commitments.
+> - **Stellar Asset Contract (SAC):** Stellar's standard token contract, the planned path for future credit issuance.
+> - **Stellar's testing network (Testnet):** a public practice network, not Mainnet.
+> - **SCF Audit Bank:** the Stellar Community Fund's approved panel of independent auditors.
+> - **XLM:** Stellar's native token, used for the award denomination.
+
 | | |
 |---|---|
 | Applicant | Valoris (ODRM-Copilot) |
@@ -8,28 +16,30 @@
 | Total ask | US$150,000 in XLM |
 | Duration | 4 months |
 | Status | Draft for SCF submission; pre-award evidence updated 2026-12-04 |
-| Source of truth | `docs/SPRINT_11_PLAN.md` |
+| Source of truth | This plan and `docs/strategy/MASTER_ROADMAP.md` |
 
 ## 1. Summary
 
-Valoris gives methane-to-syngas project developers a fast techno-economic
-screening tool and a tamper-evident ESG evidence trail. Every screening is
-hashed and committed through a Merkle root. The current pre-award implementation
-commits a single screening hash; batched multi-leaf proofs are part of the
-SCF-funded work. The proposed award scope also includes issuing carbon credits as
-Stellar Assets through the Stellar Asset Contract (SAC); the pre-award system does
-not issue carbon credits. A minimal Soroban Evidence Registry anchors single-leaf
-evidence commitments so regulators, auditors, and buyers can verify that a
-screening hash existed without trusting the operator's database.
+Valoris gives methane-to-syngas project developers a fast financial screening
+tool and a tamper-evident ESG evidence trail. Every screening gets a digital
+fingerprint and is committed through a cryptographic seal (Merkle root). The
+current pre-award implementation commits a single screening hash; batched
+multi-leaf proofs are part of the SCF-funded work. The proposed award scope also
+includes issuing carbon credits as Stellar Assets through the Stellar Asset
+Contract (SAC); the pre-award system does not issue carbon credits. A minimal
+Soroban Evidence Registry records single-leaf evidence commitments on the
+blockchain so regulators, auditors, and buyers can verify that a screening hash
+existed without trusting the operator's database.
 
-SCF funding covers production hardening, Testnet anchoring, an independent audit,
-Mainnet deployment, and adoption work with permit holders. The core off-chain
-evidence chain and the Soroban prototype are delivered in Sprint 11 as
-pre-award work and are disclosed below.
+SCF funding covers production hardening, an independent audit, Mainnet
+deployment, and adoption work with permit holders. Testnet anchoring is already
+live as pre-award work (Gate 4); SCF funds the production operations, audit, and
+Mainnet work around it. The core off-chain evidence chain and the Soroban
+prototype are delivered in Sprint 11 as pre-award work and are disclosed below.
 
 ## 2. Pre-award baseline and matching contribution
 
-The following are already delivered or scheduled in Sprint 11 before an award:
+The following are already delivered as pre-award work:
 
 - Merkle-tree evidence chain for `/tea` and `/report`.
 - Canonical hashing and proof format with a public verification API.
@@ -48,27 +58,28 @@ reviewers working code to inspect.
 | Gate 0 | UX polish: units, overrides, legends, and preset fixes | Done | `d05f0db` |
 | Gate 1 | UI honesty: market-data contradiction resolved in PDF and UI | Done | `9975e1b` |
 | Gate 2 | Security hardening: STRIDE skill, six-scanner CI, and audit-trail matrix | Done | `6ac153c` |
-| Gate 3 | Accessible documentation: README, strategy, and milestone plan | In progress | `README.md`, `docs/STRATEGY.md`, this plan |
-| Gate 4 | Final Testnet redeploy and re-attestation | Pending | Awaiting final re-attestation; no redeploy is claimed |
+| Gate 3 | Accessible documentation: README, strategy, and milestone plan | Done | `README.md`, `docs/STRATEGY.md`, this plan |
+| Gate 4 | Final Testnet redeploy and re-attestation | Done | Contract `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`; release `v1.0.1`; attestation hash `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91` |
 
 ### 2.2 Priority 4 and R1-R5 completion
 
 Priority 4 (legacy debt and CI/CD) and the five release-readiness items are
-complete in the public history. The `v1.0.0` release is the SEP-0055 attestation
-baseline.
+complete in the public history. The `v1.0.1` release is the current SEP-0055
+attestation; `v1.0.0` was the initial attestation and was superseded after
+dependency updates.
 
 | Item | Scope | Status | Evidence |
 |---|---|---|---|
 | Priority 4 | Legacy debt and CI/CD: Next.js 16.4.6, env-driven config, Rust CI, SEP-0055 workflow | Done | `59c283f`, `54a5a07`, `53bb045`, `ca43742` |
 | R1 | UI honesty (roadmap banner fix) | Done | `9975e1b` |
 | R2 | Anchor wiring into PDF and workbook | Done | `2cc3680` |
-| R3 | SEP-0055 attestation (`release.yml`, tag `v1.0.0`) | Done | `a560f9e`, `58a4b7e`; attestation hash `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91` |
+| R3 | SEP-0055 attestation (`release.yml`, tag `v1.0.1`) | Done | `a560f9e`, `58a4b7e`; attestation hash `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91` |
 | R4 | Security scans (bandit, pip-audit, npm audit, cargo audit) | Done | Gate 2 commit `6ac153c`; `.github/workflows/security.yml` |
 | R5 | Parametric CERs (Six-Tenths Rule) | Done | `7c2282b` |
 
 The Gate 2 hardening commit is `6ac153c`. The attestation hash above belongs to
-the `v1.0.0` release provenance record; it is not an on-chain transaction hash.
-The final Testnet redeploy and on-chain re-attestation remain Gate 4.
+the `v1.0.1` release provenance record; it is not an on-chain transaction hash.
+The final Testnet redeploy and re-attestation (Gate 4) are complete.
 
 ## 3. Problem and beneficiaries
 
@@ -108,20 +119,29 @@ The award is structured as four monthly tranches. Percentages are proposed and
 will be normalized to the SCF template. XLM amounts are fixed at disbursement
 according to the program's conversion rules.
 
-### Milestone 1 — Testnet evidence anchoring and cryptographic provenance workbook (Month 1)
+### Milestone 1 — Production Testnet anchoring and workbook adoption (Month 1)
+
+**Pre-award baseline:** the evidence chain, Testnet registry, and provenance
+workbook are already delivered. This milestone productionizes them with
+monitoring, key management, and a pilot-issued commitment. The pre-award smoke
+test is not counted as the pilot deliverable.
 
 - Allocation: 25% (US$37,500).
 - Deliverables:
-  - D2 evidence chain running in the awarded repository.
-  - D5 registry deployed to Testnet with single-leaf commitments via `register_evidence`.
-  - Anchor worker publishing at least one real single-leaf evidence commitment.
-  - Cryptographic provenance workbook and export script validated against stored evidence.
+  - Production anchor worker with retries, monitoring, and alerting.
+  - Documented key-management and rotation runbook for the Testnet administrator.
+  - At least one pilot-issued screening commitment via `register_evidence`, distinct
+    from the pre-award smoke test.
+  - Cryptographic provenance workbook validated against stored evidence with a
+    pilot user.
 - Acceptance:
-  - A stored screening verifies off-chain and on-chain with the same result.
-  - One Testnet transaction hash is published and independently checked.
-  - Workbook opens with five pages and loads the export CSV.
+  - A pilot screening verifies off-chain and on-chain with the same result.
+  - One new Testnet transaction hash is published and independently checked.
+  - Per-report workbook opens with five pages and shows the report audit fields.
+  - Bulk evidence export loads the CSV and passes the integrity checks.
   - Backend suite, `ruff`, and `mypy` pass.
-- Evidence: Testnet contract ID, transaction hash, test output, workbook screenshots, tagged commit.
+- Evidence: Testnet contract ID, new transaction hash, test output, workbook
+  screenshots, tagged commit.
 
 ### Milestone 2 — Registry hardening and integration tests (Month 2)
 
@@ -176,7 +196,6 @@ future milestone and are not claimed as complete:
 - **Paid external audit.** The current evidence is internal review plus automated
   scans (bandit, pip-audit, npm audit, cargo audit). No paid external audit or SCF
   Audit Bank review has been completed.
-- Final Testnet redeploy and on-chain re-attestation (Gate 4).
 - Mainnet deployment and Mainnet anchoring.
 - Batched multi-leaf proofs and a durable anchor retry worker.
 - A live market-data feed and a real satellite or NOGIET data adapter.
