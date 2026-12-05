@@ -89,7 +89,7 @@ describe('ResultsPanel', () => {
       screen.getByText(/cannot be sold on international carbon markets/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/not a blockchain-anchored smart contract/i),
+      screen.getByText(/tamper-evident record of the data at generation time/i),
     ).toBeInTheDocument();
   });
 

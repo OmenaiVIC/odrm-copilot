@@ -7,7 +7,7 @@ export function RoadmapBanner() {
         Current Capability
       </h3>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-        The screening workflow is live today. The operational-intelligence features below are in development for the NUPRC Pilot phase.
+        The screening workflow is live today. The remaining operational-intelligence features below are in development for the NUPRC Pilot phase.
       </p>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -21,13 +21,13 @@ export function RoadmapBanner() {
           </p>
         </div>
 
-        <div className="rounded-lg border border-gray-200 bg-white p-4 opacity-60 dark:border-zinc-800 dark:bg-zinc-950">
-          <span className="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20 mb-2">
-            Sprint 10 (Pilot)
+        <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+          <span className="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-800 ring-1 ring-inset ring-green-600/20 mb-2">
+            Sprint 10 (Complete)
           </span>
-          <h4 className="font-medium text-gray-900 dark:text-white">Tamper-Proof Audit Trail (In Development)</h4>
+          <h4 className="font-medium text-gray-900 dark:text-white">Tamper-Proof Audit Trail (Complete)</h4>
           <p className="text-xs text-gray-500 mt-1">
-            Backend capability to anchor screening evidence to the Stellar Soroban testnet via a Merkle commitment. Currently being wired into the ESG report so auditors can verify the on-chain anchor directly. Not yet a bankable or verified carbon credit.
+            Screening evidence is now anchored to the Stellar Soroban testnet via a Merkle commitment and wired into the ESG report, so auditors can verify the on-chain anchor directly. Not yet a bankable or verified carbon credit.
           </p>
         </div>
       </div>

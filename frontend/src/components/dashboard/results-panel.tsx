@@ -159,7 +159,7 @@ export function ResultsPanel({ data, request, isLoading, isError }: ResultsPanel
             Not a Verified Carbon Credit: This calculates your potential carbon savings, but it cannot be sold on international carbon markets without a multi-year, independent verification audit.
           </li>
           <li>
-            Not a Blockchain Proof: This is a digital fingerprint of this specific document, not a blockchain-anchored smart contract.
+            <strong>Blockchain-Anchored Record:</strong> This document carries a cryptographic hash anchored to the Stellar Testnet. It is a tamper-evident record of the data at generation time, not a verified carbon credit.
           </li>
         </ul>
       </details>
