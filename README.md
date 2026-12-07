@@ -23,7 +23,7 @@ Valoris helps operators, regulators, researchers, and funders move from a methan
 - **A cryptographic evidence trail.** It creates a standardized report file (canonical payload), a digital fingerprint (SHA-256), and a single-leaf cryptographic seal (Merkle commitment) that can be recorded on Stellar's testing network (Testnet).
 - **A public-good benchmark.** The synthetic data generator, schema validator, and baseline benchmark are MIT-licensed and reproducible.
 - **A plug-in detection layer.** It accepts schema-compliant hotspot data from any plug-in connector (`DetectionSource`); NOGIET-style detection is one example, not a required integration.
-- **A current Testnet record.** The current build is recorded on Stellar Testnet under contract `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`, and release `v1.0.1` carries a matching build attestation: a signed public record that the published code produced the deployed contract file.
+- **A current Testnet record.** The live Testnet contract is `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`. The deployed WASM SHA-256 is `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91`; this hash perfectly matches the GitHub Release `v1.0.1` SEP-0055 build attestation, a signed public record that the published code produced the deployed WASM.
 
 ### What it is NOT
 
@@ -103,7 +103,7 @@ The per-report regulatory workbook is a cryptographic provenance tool, not a fin
 
 The evidence layer records a screening hash on Stellar Testnet through a single-leaf on-chain evidence ledger (Soroban Evidence Registry); grouped proofs are future work. A screening is persisted with a screening hash and Merkle root, the anchor service registers it, the public report exposes the anchor status and transaction, a reviewer can inspect the contract call in Stellar Expert, and the evidence API can verify a screening hash against stored evidence.
 
-**Limitation:** This is Testnet-only. The current contract is `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`, with a matching build attestation in release `v1.0.1`. The PDF and workbook `Summary` derive the displayed on-chain leaf from the report SHA-256, while the anchor service registers the screening hash; verify on-chain against the screening hash, not the displayed leaf. This is a known display inconsistency, not a claim that the on-chain record is wrong. The record is tamper-evident, not a verified carbon credit, a legal attestation, or a guarantee of project performance.
+**Limitation:** This is Testnet-only. The live contract is `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`, and the deployed WASM SHA-256 is `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91`; this hash perfectly matches the GitHub Release `v1.0.1` SEP-0055 build attestation. The PDF and workbook `Summary` derive the displayed on-chain leaf from the report SHA-256, while the anchor service registers the screening hash; verify on-chain against the screening hash, not the displayed leaf. This is a known display inconsistency, not a claim that the on-chain record is wrong. The record is tamper-evident, not a verified carbon credit, a legal attestation, or a guarantee of project performance.
 
 **How to audit this**
 
@@ -121,7 +121,7 @@ The evidence layer records a screening hash on Stellar Testnet through a single-
 | Market data | Cached mock fixture with a visible `MOCK DATA` label | No live external price feed |
 | Report | Canonical payload, SHA-256 digest, PDF, public report | No bankable audit or verified carbon credit |
 | Workbook | Five-sheet provenance workbook with audit metadata | No separate financial or emissions ledger |
-| Anchoring | Single-leaf commitment on Stellar Testnet; contract `CAHKR2NW…` and build attestation `v1.0.1` | No Mainnet deployment, grouped proof system, or paid external audit |
+| Anchoring | Single-leaf commitment on Stellar Testnet; contract `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`; attested WASM `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91` (`v1.0.1`) | No Mainnet deployment, grouped proof system, or paid external audit |
 | Partnerships | Public-good whitelist and target-user research | No signed NUPRC, NOGIET, or NGFCP agreement |
 | Agent | Bounded conversation history passed by the browser | No server-side long-term memory or autonomous multi-agent system |
 
@@ -146,7 +146,7 @@ The benchmark is an MIT-licensed, reproducible artifact for ODRM screening resea
 - Validator CLI: `scripts/validate_benchmark.py`
 - Baseline trainer: `benchmark/train_baseline.py`
 
-The benchmark is a public good. The trained production surrogate models, TEA engine, agent orchestration, and SaaS dashboard remain under commercial terms. See `LICENSE`.
+The benchmark and validation tools are a public good. The proprietary SaaS dashboard, live market data integrations, and future production-trained models are subject to commercial terms. See `LICENSE`.
 
 ## Developer setup
 
@@ -222,6 +222,6 @@ The deployment runbook is `docs/DEPLOYMENT.md`.
 
 ## License
 
-The synthetic data generator, schema validator, and developer tooling in this repository are open source under the MIT License. See `LICENSE`.
+The core codebase, benchmark dataset, and validation tools are open-source under the MIT License (co-authored by Victor Omenai and Agbu Simon Wunukahobe). The proprietary SaaS dashboard, live market data integrations, and future production-trained models are subject to commercial terms.
 
-The trained production surrogate models, TEA financial engine, agent orchestration, and SaaS dashboard are proprietary and subject to Valoris commercial terms.
+See [`LICENSE`](LICENSE) for the full MIT text.
