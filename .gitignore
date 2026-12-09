@@ -62,3 +62,6 @@ contracts/**/test_snapshots/
 
 # OpenCode local config
 opencode.json
+
+# Local security scan outputs
+security-reports/*-fresh.json
