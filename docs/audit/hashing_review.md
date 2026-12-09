@@ -355,6 +355,11 @@ Recommended fix:
 - Compute the displayed leaf from `record.screening_hash`, or
 - Rename the field to "report digest leaf (not anchored)" and show the true commitment separately.
 
+Status: resolved. The workbook and PDF now derive the leaf from
+`record.screening_hash` with `SHA-256(0x00 || screening_hash)` and label it
+`Local Evidence Hash` or `On-Chain Leaf Hash (Stellar Testnet)` based on anchor
+status. This entry is retained as the historical audit finding.
+
 ### H-12: Stale batch-export note
 
 Severity: Low

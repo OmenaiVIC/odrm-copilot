@@ -209,10 +209,12 @@ def test_public_pdf_contains_audit_metadata_and_limitations(
     text = _pdf_text(response.content)
     assert report.report_id in text
     assert report.sha256 in text
-    assert "On-Chain Leaf Hash (Stellar Testnet)" in text
-    assert "Blockchain-Anchored Proof" in text
+    assert "Local Evidence Hash" in text
+    assert "Cryptographic Fingerprint (Pending On-Chain Anchoring)" in text
+    assert "not a blockchain proof" in text
     assert "Not a Bankable Audit" in text
-    assert "Not a Blockchain Proof" not in text
+    assert "Blockchain-Anchored Proof" not in text
+    assert "On-Chain Leaf Hash" not in text
     assert "Verified on Stellar" not in text
 
 
@@ -236,8 +238,12 @@ def test_public_workbook_exposes_audit_trail(
     assert values["Merkle root (single-leaf commitment)"] == record.merkle_root
     assert values["Anchor status"] == "pending"
     assert values["Stellar transaction hash"] == "Not anchored"
-    assert re.fullmatch(r"[0-9a-f]{64}", str(values["On-Chain Leaf Hash"]))
-    assert values["Anchored At"]
+    expected_leaf = hashlib.sha256(
+        b"\x00" + bytes.fromhex(record.screening_hash)
+    ).hexdigest()
+    assert values["Local Evidence Hash"] == expected_leaf
+    assert "On-Chain Leaf Hash (Stellar Testnet)" not in values
+    assert "Anchored At" not in values
 
 
 def test_anchored_report_updates_public_artifacts(
@@ -262,6 +268,8 @@ def test_anchored_report_updates_public_artifacts(
     assert pdf.status_code == 200
     pdf_text = _pdf_text(pdf.content)
     assert "Verified on Stellar" in pdf_text
+    assert "Blockchain-Anchored Proof (Stellar Testnet)" in pdf_text
+    assert "On-Chain Leaf Hash (Stellar Testnet)" in pdf_text
     assert f"https://stellar.expert/explorer/testnet/tx/{anchor_tx}" in pdf_text
 
     workbook = audit_client.get(f"/api/v1/report/{report.report_id}/workbook")
@@ -269,3 +277,7 @@ def test_anchored_report_updates_public_artifacts(
     values = _summary_values(workbook.content)
     assert values["Anchor status"] == "anchored"
     assert values["Stellar transaction hash"] == anchor_tx
+    assert re.fullmatch(
+        r"[0-9a-f]{64}",
+        str(values["On-Chain Leaf Hash (Stellar Testnet)"]),
+    )

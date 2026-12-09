@@ -23,7 +23,7 @@ Valoris helps operators, regulators, researchers, and funders move from a methan
 - **A cryptographic evidence trail.** It creates a standardized report file (canonical payload), a digital fingerprint (SHA-256), and a single-leaf cryptographic seal (Merkle commitment) that can be recorded on Stellar's testing network (Testnet).
 - **A public-good benchmark.** The synthetic data generator, schema validator, and baseline benchmark are MIT-licensed and reproducible.
 - **A plug-in detection layer.** It accepts schema-compliant hotspot data from any plug-in connector (`DetectionSource`); NOGIET-style detection is one example, not a required integration.
-- **A current Testnet record.** The live Testnet contract is `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`. The deployed WASM SHA-256 is `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91`; this hash perfectly matches the GitHub Release `v1.0.1` SEP-0055 build attestation, a signed public record that the published code produced the deployed WASM.
+- **A current Testnet record.** The live Testnet contract is `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`. Its deployed WASM SHA-256 is `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91`, which matches the SEP-0055 build attestation attached to the GitHub `v1.0.0` and `v1.0.1` release assets. That attestation binds the WASM artifact, not this deployment address: the `v1.0.1` source tag still points at the older `CBARVWQJGOUIUAR5MYTSBJARV3VIQF5FPXGTHF73BM5XPOF24IIOSXXH` deployment (WASM SHA-256 `f8e537ec25ca5f724708f8e20b6aa6ff0a722ec764650561138af851208d93e7`), while current `main` targets `CAHK...`. A fresh `v1.0.2` release from the Tranche 1 commit is planned to close this provenance gap.
 
 ### What it is NOT
 
@@ -33,14 +33,14 @@ Valoris helps operators, regulators, researchers, and funders move from a methan
 - **Not a live satellite or NOGIET feed.** The map currently uses six synthetic fixtures. A real-data adapter requires a formal data agreement.
 - **Not a live market-data service.** Market prices come from a cached mock fixture for screening purposes. Live external feeds are not integrated.
 - **Not a signed NUPRC, NOGIET, or NGFCP partnership.** References to those programs describe public programs and target use cases. Valoris has no signed agreement with NUPRC, NOGIET, or any NGFCP permit holder at this writing.
-- **Not a production Mainnet system.** Stellar anchoring is on Testnet. Mainnet deployment is post-audit work.
+- **Not a production Mainnet system.** Stellar anchoring targets Testnet and is disabled by default. Mainnet deployment is post-audit work.
 
 ## How it fits together
 
 1. **Detect.** A plug-in connector (`DetectionSource`) returns hotspot data. The demo adapter returns six synthetic Niger Delta fixtures.
 2. **Screen.** The fast AI prediction model (surrogate model) predicts methane conversion and syngas yield. The deterministic financial screening engine (TEA) turns those predictions into a first-pass ROI and payback estimate.
 3. **Record.** The report service writes a standardized report file (canonical JSON payload) and a digital fingerprint (SHA-256). The evidence layer seals the screening hash into a single-leaf cryptographic commitment (Merkle root).
-4. **Anchor.** The anchor service can register the screening evidence in an on-chain evidence ledger (Soroban Evidence Registry) on Stellar Testnet.
+4. **Anchor.** When `ODRM_SOROBAN_ANCHOR_ENABLED=true`, the anchor service registers the screening evidence in an on-chain evidence ledger (Soroban Evidence Registry) on Stellar Testnet. Anchoring is disabled by default, so current reports retain the local commitment and show a pending state.
 5. **Share.** The public report page, PDF, and regulatory workbook expose the result and its audit metadata without requiring an authenticated dashboard session.
 
 ## 1. Detection map
@@ -90,7 +90,7 @@ Every screening report is built from a standardized report file (canonical paylo
 
 The per-report regulatory workbook is a cryptographic provenance tool, not a financial dashboard. Its `Summary`, `Financials`, `Assumptions`, `Cryptographic Audit`, and `Canonical Payload` sheets expose the report SHA-256 digest, the screening hash, the single-leaf Merkle commitment, the anchor status and transaction when present, and a Stellar Explorer link when an anchor transaction exists. It requires a persisted report row; an orphaned or manually edited workbook is outside the supported audit flow. A separate batch-export workbook, described in `docs/REGULATORY_WORKBOOK.md`, covers row-level evidence exports.
 
-**Limitation:** The bulk evidence export does not store operator, site, financial, or CO2 data in the evidence schema; the per-report workbook shows the report's financial snapshot. The `Summary` sheet currently derives the displayed on-chain leaf from the report SHA-256, while the anchor service registers the screening hash, so use the screening hash as the on-chain commitment and treat the `Summary` leaf as a report artifact.
+**Limitation:** The bulk evidence export does not store operator, site, financial, or CO2 data in the evidence schema; the per-report workbook shows the report's financial snapshot. The `Summary` sheet displays `Local Evidence Hash` until an anchor transaction exists and `On-Chain Leaf Hash (Stellar Testnet)` afterward. Both are derived as `SHA-256(0x00 || screening_hash)`, which is the contract's leaf formula. The report SHA-256 digest is a separate fingerprint of the canonical payload and is not the on-chain commitment.
 
 **How to audit this**
 
@@ -101,9 +101,9 @@ The per-report regulatory workbook is a cryptographic provenance tool, not a fin
 
 ## 5. Verify on-chain
 
-The evidence layer records a screening hash on Stellar Testnet through a single-leaf on-chain evidence ledger (Soroban Evidence Registry); grouped proofs are future work. A screening is persisted with a screening hash and Merkle root, the anchor service registers it, the public report exposes the anchor status and transaction, a reviewer can inspect the contract call in Stellar Expert, and the evidence API can verify a screening hash against stored evidence.
+The evidence layer is designed to record a screening hash on Stellar Testnet through a single-leaf on-chain evidence ledger (Soroban Evidence Registry); grouped proofs are future work. A screening is persisted with a screening hash and Merkle root, and when anchoring is enabled the anchor service registers `SHA-256(0x00 || screening_hash)` as the leaf. The public report exposes the anchor status and transaction, a reviewer can inspect the contract call in Stellar Expert, and the evidence API can verify a screening hash against stored evidence. Current deployments have anchoring disabled, so they display a local fingerprint and do not claim an on-chain record.
 
-**Limitation:** This is Testnet-only. The live contract is `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`, and the deployed WASM SHA-256 is `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91`; this hash perfectly matches the GitHub Release `v1.0.1` SEP-0055 build attestation. The PDF and workbook `Summary` derive the displayed on-chain leaf from the report SHA-256, while the anchor service registers the screening hash; verify on-chain against the screening hash, not the displayed leaf. This is a known display inconsistency, not a claim that the on-chain record is wrong. The record is tamper-evident, not a verified carbon credit, a legal attestation, or a guarantee of project performance.
+**Limitation:** This is Testnet-only. The live contract is `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`, and the deployed WASM SHA-256 is `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91`; this hash matches the SEP-0055 attestation for the `v1.0.0` and `v1.0.1` release assets. As noted above, `v1.0.1` source provenance still points to the older `CBAR...` deployment, so SEP-0055 attests the artifact and not the current deployment address. The PDF and workbook `Summary` derive the displayed leaf from the screening hash with the contract's `SHA-256(0x00 || screening_hash)` formula; review the anchor transaction on Stellar Expert and verify with `verify_evidence(report_id, screening_hash)`. The record is tamper-evident, not a verified carbon credit, a legal attestation, or a guarantee of project performance.
 
 **How to audit this**
 
@@ -121,7 +121,7 @@ The evidence layer records a screening hash on Stellar Testnet through a single-
 | Market data | Cached mock fixture with a visible `MOCK DATA` label | No live external price feed |
 | Report | Canonical payload, SHA-256 digest, PDF, public report | No bankable audit or verified carbon credit |
 | Workbook | Five-sheet provenance workbook with audit metadata | No separate financial or emissions ledger |
-| Anchoring | Single-leaf commitment on Stellar Testnet; contract `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`; attested WASM `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91` (`v1.0.1`) | No Mainnet deployment, grouped proof system, or paid external audit |
+| Anchoring | Single-leaf commitment on Stellar Testnet; contract `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`; attested WASM `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91` (`v1.0.1` artifact attestation only; `v1.0.1` source targets prior `CBAR...` deployment) | No Mainnet deployment, grouped proof system, or paid external audit |
 | Partnerships | Public-good whitelist and target-user research | No signed NUPRC, NOGIET, or NGFCP agreement |
 | Agent | Bounded conversation history passed by the browser | No server-side long-term memory or autonomous multi-agent system |
 

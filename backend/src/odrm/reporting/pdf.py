@@ -4,7 +4,6 @@ import hashlib
 import io
 import json
 import textwrap
-from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import quote
 from xml.sax.saxutils import escape
@@ -59,11 +58,10 @@ def _get_blockchain_anchor(screening_hash: str) -> dict[str, str]:
         "contract_id": _STELLAR_CONTRACT_ID,
         "screening_hash": screening_hash,
         "onchain_leaf": onchain_leaf,
-        "anchored_at": datetime.now(UTC).isoformat(),
         "verification_guide": (
-            "1. Recompute SHA-256 of canonical JSON -> screening_hash. "
-            "2. Compute SHA-256(LEAF_PREFIX || screening_hash) -> onchain_leaf. "
-            "3. Call verify_evidence(report_id, onchain_leaf) on contract."
+            "1. Recompute the screening hash from the canonical request and response. "
+            "2. Call verify_evidence(report_id, screening_hash) on the contract; "
+            "the contract derives SHA-256(0x00 || screening_hash) as the leaf."
         ),
     }
 
@@ -277,14 +275,23 @@ def _warning_section(report: ReportData, styles: dict[str, ParagraphStyle]) -> l
 
 def _disclaimer(
     styles: dict[str, ParagraphStyle],
+    anchor_tx: str | None,
 ) -> list[Any]:
     story = _section("Important Notice", styles)
-    blockchain_notice = (
-        "3. <b>Blockchain-Anchored Proof:</b> This report carries a cryptographic "
-        "anchor (see metadata) tying the data to the Stellar Soroban testnet. It "
-        "is a tamper-evident proof of the data at generation time, not a verified "
-        "carbon credit."
-    )
+    if anchor_tx:
+        blockchain_notice = (
+            "3. <b>Blockchain-Anchored Proof (Stellar Testnet):</b> This report's "
+            "screening evidence hash is registered in the Stellar Testnet evidence "
+            "ledger (see metadata). It is a tamper-evident proof of the data at "
+            "generation time, not a verified carbon credit."
+        )
+    else:
+        blockchain_notice = (
+            "3. <b>Cryptographic Fingerprint (Pending On-Chain Anchoring):</b> This "
+            "report carries a local cryptographic fingerprint of the screening "
+            "evidence. It is not a blockchain proof or a verified carbon credit; no "
+            "on-chain anchor transaction exists for this report."
+        )
     body: list[list[Any]] = [
         [
             Paragraph(
@@ -387,7 +394,12 @@ def _build_story(
     assumptions = report.request.assumptions
     financials = report.response.financials
     predictions = report.response.predictions
-    anchor = _get_blockchain_anchor(report.sha256)
+    anchor = _get_blockchain_anchor(report.screening_hash)
+    leaf_label = (
+        "On-Chain Leaf Hash (Stellar Testnet)"
+        if anchor_tx
+        else "Local Evidence Hash"
+    )
 
     story: list[Any] = [
         Paragraph("Valoris ODRM-Copilot", styles["title"]),
@@ -417,22 +429,23 @@ def _build_story(
             _cell(report.sha256, styles["code"]),
         ],
         [
-            _cell("On-Chain Leaf Hash (Stellar Testnet)", styles["label"]),
+            _cell(leaf_label, styles["label"]),
             _cell(anchor["onchain_leaf"], styles["code"]),
         ],
     ]
     story.append(_table(metadata_rows, [_CONTENT_WIDTH * 0.28, _CONTENT_WIDTH * 0.72]))
     if anchor_tx:
         integrity_note = (
-            "SHA-256 integrity digest of the canonical audit payload. It is "
-            "anchored to the Stellar blockchain in the verification section below, "
-            "but it is not a proof of carbon-credit ownership."
+            "SHA-256 integrity digest of the canonical audit payload. The screening "
+            "evidence leaf shown above is registered on Stellar; the report digest "
+            "is not itself the on-chain commitment or proof of carbon-credit ownership."
         )
     else:
         integrity_note = (
-            "SHA-256 integrity digest of the canonical audit payload. This is a "
-            "tamper-evident checksum of the underlying data, not a digital signature, "
-            "blockchain anchor, or proof of carbon-credit ownership."
+            "SHA-256 integrity digest of the canonical audit payload. The local "
+            "evidence hash shown above is a tamper-evident commitment derived from "
+            "the screening hash but has not been recorded on Stellar. It is not a "
+            "digital signature, blockchain proof, or carbon-credit ownership."
         )
     story.append(Paragraph(integrity_note, styles["small"]))
     if anchor_tx:
@@ -635,7 +648,7 @@ def _build_story(
         )
     )
 
-    story.extend(_disclaimer(styles))
+    story.extend(_disclaimer(styles, anchor_tx))
 
     story.append(PageBreak())
     story.extend(_section("Integrity Appendix", styles))
@@ -669,7 +682,8 @@ def _build_story(
             styles["body"],
         )
     )
-    story.extend(_section("On-Chain Anchor", styles))
+    appendix_title = "On-Chain Anchor" if anchor_tx else "Local Evidence Fingerprint"
+    story.extend(_section(appendix_title, styles))
     story.append(
         XPreformatted(
             escape(json.dumps(anchor, indent=2)),

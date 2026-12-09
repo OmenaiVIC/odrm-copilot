@@ -91,14 +91,17 @@ and `frontend/src/components/report/trust-modal.test.tsx`.
 - **Market data is a cached mock fixture.** Prices carry `is_mock=true` and the
   source `mock-fixture-v1`, with a visible `MOCK DATA` label. They are not a live
   market feed.
-- **Testnet only.** The contract is deployed to Stellar Testnet under
-  `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`, and release `v1.0.1`
-  carries the matching build attestation. Mainnet is post-audit work.
-- **Displayed leaf versus anchored hash.** The PDF and workbook `Summary` derive
-  the displayed on-chain leaf from the report SHA-256, while the anchor service
-  registers the screening hash. Verify on-chain against the screening hash, not the
-  `Summary` leaf. This is a known display limitation, not an invariant of the
-  evidence model.
+- **Testnet only, anchoring disabled by default.** The contract used by current
+  source is `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE` on Stellar
+  Testnet; anchoring requires `ODRM_SOROBAN_ANCHOR_ENABLED=true`. The `v1.0.1`
+  release attests the WASM artifact, while its source tag points to the older
+  `CBAR...` deployment; a fresh `v1.0.2` release is planned to close the
+  provenance gap. Mainnet is post-audit work.
+- **Evidence leaf.** The PDF and workbook `Summary` display
+  `SHA-256(0x00 || screening_hash)`, labeled `Local Evidence Hash` before
+  anchoring and `On-Chain Leaf Hash (Stellar Testnet)` afterward. This matches the
+  contract commitment; the report SHA-256 is a separate payload fingerprint.
+  Verify with `verify_evidence(report_id, screening_hash)`.
 - **Not a carbon registry.** Valoris does not issue, trade, or retire carbon
   credits. The current evidence trail is not a verified carbon credit.
 - **No signed partnerships.** References to NUPRC, NOGIET, or NGFCP describe public

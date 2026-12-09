@@ -124,6 +124,8 @@ def test_public_pdf_includes_stellar_link_for_anchored_report(
         " ".join(page.extract_text() or "" for page in reader.pages),
     )
     assert "Verified on Stellar" in text
+    assert "Blockchain-Anchored Proof (Stellar Testnet)" in text
+    assert "On-Chain Leaf Hash (Stellar Testnet)" in text
     assert f"https://stellar.expert/explorer/testnet/tx/{anchor_tx}" in text
 
 

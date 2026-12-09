@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import io
 import re
 from datetime import UTC, datetime
@@ -12,6 +13,7 @@ from pypdf import PdfReader
 
 from odrm.api.schemas import TeaRequest
 from odrm.api.screening import run_screening
+from odrm.evidence.service import compute_hashes
 from odrm.reporting.content import ReportData, build_report_data
 from odrm.reporting.pdf import render_pdf
 
@@ -71,6 +73,7 @@ def make_report(assumptions: dict[str, Any] | None = None) -> ReportData:
         response,
         report_id=REPORT_ID,
         generated_at=GENERATED_AT,
+        screening_hash=compute_hashes(request, response)[2],
     )
 
 
@@ -134,9 +137,24 @@ def test_pdf_preserves_legal_limitations() -> None:
 
     assert "Not a Bankable Audit" in text
     assert "Not a Verified Carbon Credit" in text
-    assert "Blockchain-Anchored Proof" in text
-    assert "Not a Blockchain Proof" not in text
+    assert "Cryptographic Fingerprint (Pending On-Chain Anchoring)" in text
+    assert "not a blockchain proof" in text
+    assert "Blockchain-Anchored Proof" not in text
     assert "Verified on Stellar" not in text
+
+
+def test_pdf_derives_local_evidence_hash_from_screening_hash() -> None:
+    report = make_report()
+    expected_leaf = hashlib.sha256(
+        b"\x00" + bytes.fromhex(report.screening_hash)
+    ).hexdigest()
+
+    text = extract_text(render_pdf(report))
+
+    assert expected_leaf != report.sha256
+    assert re.search(rf"Local Evidence Hash\s+{expected_leaf}", text)
+    assert "On-Chain Leaf Hash" not in text
+    assert "verify_evidence(report_id, screening_hash)" in text
 
 
 def test_pdf_states_market_prices_are_mock_fixture() -> None:
@@ -156,11 +174,18 @@ def test_pdf_shows_stellar_expert_link_when_anchor_tx_is_present() -> None:
 
 
 def test_pdf_states_blockchain_anchored_proof_when_anchor_tx_is_present() -> None:
-    text = extract_text(render_pdf(make_report(), anchor_tx=ANCHOR_TX))
+    report = make_report()
+    text = extract_text(render_pdf(report, anchor_tx=ANCHOR_TX))
 
-    assert "Blockchain-Anchored Proof" in text
+    assert "Blockchain-Anchored Proof (Stellar Testnet)" in text
     assert "tamper-evident proof of the data at generation time" in text
     assert "not a verified carbon credit" in text
+    assert "Local Evidence Hash" not in text
+    assert re.search(
+        r"On-Chain Leaf Hash \(Stellar Testnet\)\s+"
+        + hashlib.sha256(b"\x00" + bytes.fromhex(report.screening_hash)).hexdigest(),
+        text,
+    )
 
 
 def test_pdf_renders_negative_cash_flow_warning_and_unavailable_payback() -> None:

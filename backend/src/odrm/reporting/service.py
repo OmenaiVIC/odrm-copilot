@@ -49,6 +49,7 @@ class ReportService:
             generated_at=datetime.fromisoformat(
                 record.generated_at.replace("Z", "+00:00")
             ),
+            screening_hash=record.screening_hash,
         )
 
     def render_pdf(self, record: ReportRecord) -> bytes:

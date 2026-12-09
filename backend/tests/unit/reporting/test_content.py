@@ -10,6 +10,7 @@ import pytest
 
 from odrm.api.schemas import TeaRequest
 from odrm.api.screening import run_screening
+from odrm.evidence.service import compute_hashes
 from odrm.reporting.content import (
     SCHEMA_VERSION,
     WARNING_MESSAGES,
@@ -76,6 +77,7 @@ def make_report(warnings: list[str] | None = None) -> Any:
         response,
         report_id=REPORT_ID,
         generated_at=GENERATED_AT,
+        screening_hash=compute_hashes(request, response)[2],
     )
 
 
@@ -95,6 +97,7 @@ def test_report_data_contains_full_screening_context() -> None:
     assert report.response.financials.annual_net_cash_flow_usd is not None
     assert report.canonical_payload
     assert len(report.sha256) == 64
+    assert report.screening_hash == compute_hashes(report.request, report.response)[2]
 
 
 def test_optional_values_render_not_provided() -> None:
@@ -153,6 +156,7 @@ def test_canonical_json_is_stable_regardless_of_dict_order() -> None:
         response,
         report_id=REPORT_ID,
         generated_at=GENERATED_AT,
+        screening_hash=report.screening_hash,
     )
 
     assert reordered.canonical_payload == report.canonical_payload
@@ -188,18 +192,32 @@ def test_digest_changes_when_any_input_changes() -> None:
 
     variants = {
         build_report_data(
-            changed_request, base.response, report_id=REPORT_ID, generated_at=GENERATED_AT
-        ).sha256,
-        build_report_data(
-            base.request, changed_response, report_id=REPORT_ID, generated_at=GENERATED_AT
-        ).sha256,
-        build_report_data(
-            base.request, base.response, report_id="22222222-2222-4222-8222-222222222222",
+            changed_request,
+            base.response,
+            report_id=REPORT_ID,
             generated_at=GENERATED_AT,
+            screening_hash=compute_hashes(changed_request, base.response)[2],
         ).sha256,
         build_report_data(
-            base.request, base.response, report_id=REPORT_ID,
+            base.request,
+            changed_response,
+            report_id=REPORT_ID,
+            generated_at=GENERATED_AT,
+            screening_hash=compute_hashes(base.request, changed_response)[2],
+        ).sha256,
+        build_report_data(
+            base.request,
+            base.response,
+            report_id="22222222-2222-4222-8222-222222222222",
+            generated_at=GENERATED_AT,
+            screening_hash=base.screening_hash,
+        ).sha256,
+        build_report_data(
+            base.request,
+            base.response,
+            report_id=REPORT_ID,
             generated_at=datetime(2026, 1, 2, 3, 4, 6, tzinfo=UTC),
+            screening_hash=base.screening_hash,
         ).sha256,
     }
 

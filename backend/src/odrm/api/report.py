@@ -67,6 +67,9 @@ def _generate_report(
         except Exception:
             screening_hash = None
 
+    if screening_hash is None:
+        _, _, screening_hash = compute_hashes(request, screening)
+
     generated_at = datetime.now(UTC).replace(microsecond=0)
     try:
         report_data = build_report_data(
@@ -74,6 +77,7 @@ def _generate_report(
             screening,
             report_id=report_id,
             generated_at=generated_at,
+            screening_hash=screening_hash,
         )
         pdf_bytes = render_pdf(report_data)
     except Exception as exc:

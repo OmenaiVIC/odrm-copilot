@@ -48,6 +48,7 @@ class ReportData:
     warnings: tuple[ReportWarning, ...]
     canonical_payload: str
     sha256: str
+    screening_hash: str
 
 
 def format_optional(value: float | str | None) -> str:
@@ -80,6 +81,7 @@ def build_report_data(
     *,
     report_id: str,
     generated_at: datetime,
+    screening_hash: str,
 ) -> ReportData:
     timestamp = _format_generated_at(generated_at)
     payload: dict[str, Any] = {
@@ -106,4 +108,5 @@ def build_report_data(
         warnings=tuple(_warning(code) for code in response.warnings),
         canonical_payload=canonical_payload,
         sha256=digest,
+        screening_hash=screening_hash,
     )

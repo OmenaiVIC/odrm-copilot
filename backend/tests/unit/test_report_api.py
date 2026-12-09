@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from odrm.api.schemas import TeaRequest, TeaResponse
 from odrm.core.config import Settings
+from odrm.evidence.service import compute_hashes
 from odrm.main import create_app
 from odrm.reporting.content import build_report_data
 
@@ -173,6 +174,7 @@ def test_report_numbers_and_digest_match_tea(report_client: TestClient) -> None:
         response,
         report_id=report_id,
         generated_at=datetime.fromisoformat(generated_at.replace("Z", "+00:00")),
+        screening_hash=compute_hashes(request, response)[2],
     )
 
     assert report_response.headers["x-report-sha256"] == expected.sha256

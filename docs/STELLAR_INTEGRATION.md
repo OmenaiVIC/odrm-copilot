@@ -44,17 +44,32 @@ comparing.
 | Field | Value |
 |---|---|
 | Network | Stellar Testnet |
-| Contract ID | `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE` |
-| Current release | `v1.0.1` |
-| Build attestation (SHA-256 of the optimized WASM) | `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91` |
+| Contract ID used by current source | `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE` |
+| Deployed WASM SHA-256 | `02762a3d845b9192bd47637db72d8a5693ecf5e471c0727ac7aef3830c7b2f91` |
+| Attested release asset | `v1.0.1` (`valoris_evidence.wasm`, SHA-256 `02762a3d...b2f91`) |
+| `v1.0.1` source deployment | `CBARVWQJGOUIUAR5MYTSBJARV3VIQF5FPXGTHF73BM5XPOF24IIOSXXH` (WASM SHA-256 `f8e537ec25ca5f724708f8e20b6aa6ff0a722ec764650561138af851208d93e7`) |
 
-Recorded on the Stellar testing network under contract
-`CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE`; a matching build
-attestation is published with release `v1.0.1`.
+The current source targets `CAHK...`, whose deployed WASM matches the attested
+`v1.0.0`/`v1.0.1` release artifact. Release `v1.0.0` was the initial SEP-0055
+attestation and was superseded by `v1.0.1` after dependency updates. The
+attestation hash identifies a release provenance record; it is not an on-chain
+transaction hash.
 
-Release `v1.0.0` was the initial SEP-0055 attestation and was superseded by
-`v1.0.1` after dependency updates. The attestation hash identifies a release
-provenance record; it is not an on-chain transaction hash.
+### Known provenance gap
+
+SEP-0055 binds a GitHub Release artifact to the source revision that produced
+it; it does not bind that artifact to a deployed contract address. At this
+writing the `v1.0.1` source tag deploys `CBAR...` (WASM `f8e5...`), while current
+`main` and the backend anchor client use `CAHK...` (WASM `02762...`, matching the
+attested release asset). `CAHK...` has no release tag that points to it, and
+`CBAR...` stores no `source_repo` metadata. A reviewer can therefore attest the
+WASM artifact but cannot yet trace the current deployment address to a tagged
+source revision through SEP-0055 alone.
+
+The remediation is a fresh `v1.0.2` release built from the Tranche 1 commit,
+with `--meta source_repo=github:OmenaiVIC/odrm-copilot`, followed by a deployment
+whose `source_repo` and WASM hash match that release. Until then, treat the
+attestation as artifact provenance, not deployment provenance.
 
 This is a Testnet record. It is not a Mainnet deployment, a paid security audit,
 a verified carbon credit, or a legal attestation.
@@ -96,9 +111,14 @@ depending on whatever compiler happens to be installed.
    ```
 
 4. Check out the release tag, rebuild with the pinned toolchain, and compare the
-   resulting digest with the release asset.
+   resulting digest with the release asset. This confirms that the tag produced
+   the artifact; it does not link that tag to the current `CAHK...` deployment.
 
 ## 4. How to verify a screening on-chain
+
+Anchoring is disabled by default (`ODRM_SOROBAN_ANCHOR_ENABLED=false`), so
+current reports are not registered on Stellar and display a local commitment.
+The commands below show the behavior once an operator enables anchoring.
 
 The backend anchor client runs the equivalent of:
 
@@ -140,10 +160,18 @@ A `true` result means the stored commitment equals
 - **No paid external audit.** The current security evidence is internal review
   plus automated scans (`bandit`, `pip-audit`, `npm audit`, `cargo audit`). A
   build attestation proves provenance, not security.
-- **Displayed leaf caveat.** The PDF and workbook `Summary` derive the displayed
-  "On-Chain Leaf Hash" from the report SHA-256, while the anchor service registers
-  the screening hash. For on-chain verification, use the screening hash, not the
-  displayed leaf. This is a known display limitation.
+- **Displayed leaf.** The PDF and workbook show `Local Evidence Hash` before an
+  anchor transaction exists and `On-Chain Leaf Hash (Stellar Testnet)` afterward.
+  Both equal `SHA-256(0x00 || screening_hash)`, the contract's leaf formula, and
+  match what `register_evidence` stores. The report SHA-256 digest is a separate
+  payload fingerprint and is not the commitment. Verify with
+  `verify_evidence(report_id, screening_hash)`, not with the displayed leaf.
+- **No current on-chain records.** Because anchoring is disabled by default, a
+  default deployment makes no new registrations. Historical Testnet records may
+  exist from earlier runs and should be checked individually in Stellar Expert.
+- **Artifact, not deployment, provenance.** The `v1.0.1` SEP-0055 attestation
+  covers the WASM artifact; its source tag points to `CBAR...`, not the current
+  `CAHK...` deployment. See the provenance-gap section above.
 - **Not a carbon credit.** The record proves that a specific screening hash was
   registered. It does not verify emissions reductions, issue credits, or
   guarantee project performance.
@@ -172,7 +200,34 @@ Migration from Testnet to Mainnet is planned only after a paid external audit:
 
 Mainnet deployment is out of scope until the audit closes.
 
-## 7. How to audit this document
+## 7. Anchoring enablement roadmap
+
+Enabling anchoring is an operational change, not a code flag alone. The intended
+sequence is:
+
+1. **Ship the CLI.** Install a pinned `stellar` CLI in the backend runtime image;
+   the current `backend/Dockerfile` has no `stellar` binary, so invocations fail
+   with `FileNotFoundError` today.
+2. **Provision the admin identity.** Provide the `odrm-d5-deployer` (or a
+   successor) secret key through Render secrets or a secret file. The identity
+   must be the contract administrator and hold enough Testnet XLM for fees.
+3. **Confirm authorization.** Verify that the funded identity is the admin stored
+   on `CAHK...`; the previous investigation could not read that storage with the
+   installed CLI, so this is a required pre-enablement check.
+4. **Enable in a controlled environment.** Set `ODRM_SOROBAN_ANCHOR_ENABLED=true`
+   for a staging or canary deployment, generate one report, and confirm the
+   anchor transaction, contract event, PDF link, and workbook leaf.
+5. **Rehearse failure paths.** Confirm timeout, duplicate, and CLI-error handling
+   leaves the report in `pending`/`failed` rather than claiming an anchor.
+6. **Tranche 1 rollout.** Enable for the Tranche 1 cohort only after the fresh
+   `v1.0.2` release and matching deployment close the provenance gap. Mainnet
+   remains post-audit work.
+7. **No retroactive claims.** Do not present existing local fingerprints as
+   on-chain proofs and do not imply prior Testnet records migrate on-chain.
+   Historical commitments can be re-registered only with a documented mapping
+   and user consent.
+
+## 8. How to audit this document
 
 - Contract source and unit tests: `contracts/valoris-evidence/src/lib.rs`,
   `contracts/valoris-evidence/src/test.rs`.

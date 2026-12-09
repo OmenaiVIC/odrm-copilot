@@ -49,8 +49,9 @@ The first page contains:
 
 - Report ID, generation time, schema version, and currency.
 - SHA-256 integrity digest of the canonical payload.
-- Blockchain network (`testnet`), contract ID, displayed on-chain leaf hash, and
-  anchor timestamp.
+- Blockchain network (`testnet`), contract ID, and the evidence leaf hash. The
+  label is `Local Evidence Hash` before anchoring and
+  `On-Chain Leaf Hash (Stellar Testnet)` once a transaction exists.
 - Screening hash, Merkle root (single-leaf commitment), anchor status, and
   Stellar transaction hash.
 - Screening KPIs: methane conversion, syngas yield, annual net cash flow, ROI,
@@ -84,17 +85,21 @@ The audit fields a reviewer needs:
 The exact canonical JSON payload that produced the SHA-256 digest. A reviewer can
 recompute the digest from this text.
 
-### Important display caveat
+### Leaf display and anchor status
 
-The `Summary` page labels a value **On-Chain Leaf Hash**. That value is computed
-from the report SHA-256 by `_get_blockchain_anchor(record.sha256)`, while the
-anchor service registers the **screening hash**. The contract stores
-`SHA256(0x00 || screening_hash)`.
+The `Summary` page derives its evidence leaf from `record.screening_hash` using
+`SHA256(0x00 || screening_hash)`, which is exactly the commitment stored by
+`register_evidence`. Before a transaction exists the label is
+**Local Evidence Hash**; after an anchor transaction exists it is
+**On-Chain Leaf Hash (Stellar Testnet)**. The report SHA-256 is a separate
+fingerprint of the canonical payload and is not the on-chain commitment.
 
-Therefore the `Summary` leaf is not the stored commitment. For on-chain
-verification, use the `Screening hash` value and the formula on the
-`Cryptographic Audit` page, not the `Summary` leaf. This is a known display
-limitation.
+Anchoring is disabled by default (`ODRM_SOROBAN_ANCHOR_ENABLED=false`), so a
+workbook generated from a current deployment will usually show `Anchor status`
+as `pending`, `Stellar transaction hash` as `Not anchored`, and the local leaf.
+That is a truthful pending state, not a failed proof. For on-chain verification,
+use the `Screening hash` value with `verify_evidence(report_id, screening_hash)`;
+the contract recomputes the leaf internally.
 
 ### Financial and market-data caveats
 
@@ -231,11 +236,12 @@ cell comment. The page uses the `EvidenceTrail` Excel table, whose `Anchor Statu
 auto-filter provides status filtering.
 
 `Anchor Tx` is blank in this batch export because the export does not join the
-report table's transaction hash, not because anchoring is unavailable.
-Per-report records are anchored on the testing network; do not infer that no
-on-chain transaction exists from a blank value here. The note emitted by the
-export script at `scripts/export_evidence_for_excel.py:61` predates the live
-anchor service and is stale.
+report table's transaction hash. It does not by itself prove that no on-chain
+transaction exists. Because anchoring is disabled by default, current per-report
+records are also `pending`; the note emitted by the export script at
+`scripts/export_evidence_for_excel.py:61` predates the current operator flow.
+Check the per-report `Summary` page and Stellar Expert for the authoritative
+anchor state of a specific report.
 
 If no batches match, the page shows the headers and a no-results note without an
 empty table.

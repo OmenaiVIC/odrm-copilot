@@ -43,7 +43,12 @@ def _anchor_explorer_url(tx_hash: str | None) -> str:
 
 def _summary_sheet(sheet: Worksheet, record: ReportRecord) -> None:
     _title(sheet, 1, "ODRM ESG Screening Report")
-    anchor = _get_blockchain_anchor(record.sha256)
+    anchor = _get_blockchain_anchor(record.screening_hash)
+    leaf_label = (
+        "On-Chain Leaf Hash (Stellar Testnet)"
+        if record.anchor_tx
+        else "Local Evidence Hash"
+    )
     rows: list[tuple[str, Any]] = [
         ("Report ID", record.report_id),
         ("Generated at (UTC)", record.generated_at),
@@ -52,8 +57,7 @@ def _summary_sheet(sheet: Worksheet, record: ReportRecord) -> None:
         ("SHA-256 integrity digest", record.sha256),
         ("Blockchain Network", anchor["network"]),
         ("Contract ID", anchor["contract_id"]),
-        ("On-Chain Leaf Hash", anchor["onchain_leaf"]),
-        ("Anchored At", anchor["anchored_at"]),
+        (leaf_label, anchor["onchain_leaf"]),
         ("Screening hash", record.screening_hash),
         ("Merkle root (single-leaf commitment)", record.merkle_root),
         ("Anchor status", record.anchor_status),

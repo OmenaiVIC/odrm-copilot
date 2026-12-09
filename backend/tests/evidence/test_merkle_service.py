@@ -337,12 +337,14 @@ def test_canonical_hash_ignores_report_envelope() -> None:
         response,
         report_id="alpha",
         generated_at=BASE_TIME,
+        screening_hash=compute_hashes(request, response)[2],
     )
     second = build_report_data(
         request,
         response,
         report_id="beta",
         generated_at=BASE_TIME + timedelta(hours=5),
+        screening_hash=compute_hashes(request, response)[2],
     )
 
     assert first.sha256 != second.sha256
