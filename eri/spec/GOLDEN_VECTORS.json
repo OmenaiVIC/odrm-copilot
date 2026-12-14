@@ -1,0 +1,187 @@
+{
+  "oee_version": "0.1",
+  "generated_at": "2026-12-14",
+  "vectors": [
+    {
+      "id": "report-climate-flare-screening-v1",
+      "expected": {
+        "payload_sha256": "7d09ddb1fa9d932935b68cf84b2a6d0b482449737fd9c595d2bb4407a47df6bc",
+        "envelope_sha256": "dc45a941f647a23ba73c72d5110fad66f6216160e85e59aa20c772b079501901"
+      },
+      "envelope": {
+        "oee_version": "0.1",
+        "envelope_id": "env-climate-flare-screening-001",
+        "payload_type": "climate.flare_screening",
+        "created_at": "2026-01-15T09:00:00Z",
+        "producer": "odrm-sprint1-reference",
+        "payload": {
+          "schema_version": "climate.flare_screening/v1",
+          "site": {
+            "site_id": "NG-DELTA-001",
+            "latitude": 5.324,
+            "longitude": 6.441
+          },
+          "screening": {
+            "ch4_conversion": 0.87,
+            "syngas_yield_mol_per_mol_ch4": 2.5,
+            "roi_pct": 120.76,
+            "payback_years": 0.8281
+          },
+          "assumptions": {
+            "capex_usd": 5000000.0,
+            "operating_days_per_year": 330.0
+          },
+          "warnings": []
+        },
+        "payload_sha256": "7d09ddb1fa9d932935b68cf84b2a6d0b482449737fd9c595d2bb4407a47df6bc",
+        "previous_envelope_sha256": null,
+        "envelope_sha256": "dc45a941f647a23ba73c72d5110fad66f6216160e85e59aa20c772b079501901"
+      }
+    },
+    {
+      "id": "agent-trace-four-events-v1",
+      "expected": {
+        "event_sha256": [
+          "7fc9bc8f9d2f297c7debb234b52dfdfd4bfab8a733b79f3f24ffe98f86b90571",
+          "ea8af829be990f0d5a2ee0d308dca8869bd517b56fe4957dfe09c45f16b273c3",
+          "6ee7b451cfbf625f047bc8106ae75209b7c62fb8d2baa4af57c298be46768735",
+          "cb4b65dae3c9b149a25f83900009feab8cbfe73c8160f22c9d1a04821865370c"
+        ],
+        "event_chain_hash": "67cbcda8b4728ae7cb5603ed44c7bd7b211254a177b15523f186786d95c0bd93",
+        "events_merkle_root": "6af3a2d4065c3f50e161ce4a4b8da1cbcb33e31a72027f1c78f645e14940892a",
+        "trace_sha256": "6b67d081472ec56890d1ad70a2e12b2ac24906be79fba7c6acaa49935a344f63"
+      },
+      "envelope": {
+        "oee_version": "0.1",
+        "payload_type": "agent.trace",
+        "trace_id": "trace-climate-flare-screening-001",
+        "created_at": "2026-02-01T10:00:08Z",
+        "producer": "odrm-sprint1-reference",
+        "events": [
+          {
+            "sequence": 0,
+            "event_type": "prompt",
+            "occurred_at": "2026-02-01T10:00:00Z",
+            "actor": "human.operator",
+            "content": {
+              "text": "Screen the flare site for methane conversion."
+            },
+            "event_sha256": "7fc9bc8f9d2f297c7debb234b52dfdfd4bfab8a733b79f3f24ffe98f86b90571"
+          },
+          {
+            "sequence": 1,
+            "event_type": "decision",
+            "occurred_at": "2026-02-01T10:00:05Z",
+            "actor": "agent.odrm",
+            "content": {
+              "decision": "accept",
+              "reason": "conversion above threshold"
+            },
+            "event_sha256": "ea8af829be990f0d5a2ee0d308dca8869bd517b56fe4957dfe09c45f16b273c3"
+          },
+          {
+            "sequence": 2,
+            "event_type": "tool_call",
+            "occurred_at": "2026-02-01T10:00:06Z",
+            "actor": "agent.odrm",
+            "content": {
+              "tool": "flare_screening",
+              "input": {
+                "site_id": "NG-DELTA-001"
+              }
+            },
+            "event_sha256": "6ee7b451cfbf625f047bc8106ae75209b7c62fb8d2baa4af57c298be46768735"
+          },
+          {
+            "sequence": 3,
+            "event_type": "output",
+            "occurred_at": "2026-02-01T10:00:07Z",
+            "actor": "agent.odrm",
+            "content": {
+              "report_id": "demo-report",
+              "status": "complete"
+            },
+            "event_sha256": "cb4b65dae3c9b149a25f83900009feab8cbfe73c8160f22c9d1a04821865370c"
+          }
+        ],
+        "event_chain_hash": "67cbcda8b4728ae7cb5603ed44c7bd7b211254a177b15523f186786d95c0bd93",
+        "events_merkle_root": "6af3a2d4065c3f50e161ce4a4b8da1cbcb33e31a72027f1c78f645e14940892a",
+        "trace_sha256": "6b67d081472ec56890d1ad70a2e12b2ac24906be79fba7c6acaa49935a344f63",
+        "previous_trace_sha256": null
+      }
+    },
+    {
+      "id": "agent-trace-tool-policy-v1",
+      "expected": {
+        "event_sha256": [
+          "a6030afc99ec2495335761fdfcbaa41e3793094fcd1000f103f7b1bde75baacb",
+          "d2185a2b3eeb9abcb5e618d398e9c42668cc9655094ee0678b543757a1a21823",
+          "f3e22ee8611517aa2c2718e4d7cf97f94030b450eeafe50e4e02d265c02046db",
+          "6e4bee464b217ba902c2832e4a26128cc5b155693172143f1790a7de83635716"
+        ],
+        "event_chain_hash": "252d62ab6552db5c40cebb30b5fa411ffa7e1e73e84aed40214983513df8724a",
+        "events_merkle_root": "1ed562419928b15b00095b4cab6328bb83a3d049ab4e2facc0d5cccc8a1511a2",
+        "trace_sha256": "50a375286cbae5e698c300b21f5d7f212c07cd9fdbbfe206255f0b7c08142e4e"
+      },
+      "envelope": {
+        "oee_version": "0.1",
+        "payload_type": "agent.trace",
+        "trace_id": "trace-tool-policy-001",
+        "created_at": "2026-03-10T08:00:05Z",
+        "producer": "odrm-sprint1-reference",
+        "events": [
+          {
+            "sequence": 0,
+            "event_type": "prompt",
+            "occurred_at": "2026-03-10T08:00:00Z",
+            "actor": "human.operator",
+            "content": {
+              "text": "Check the tool policy before screening."
+            },
+            "event_sha256": "a6030afc99ec2495335761fdfcbaa41e3793094fcd1000f103f7b1bde75baacb"
+          },
+          {
+            "sequence": 1,
+            "event_type": "tool_call",
+            "occurred_at": "2026-03-10T08:00:02Z",
+            "actor": "agent.odrm",
+            "content": {
+              "tool": "flare_screening",
+              "input": {
+                "site_id": "NG-DELTA-002"
+              }
+            },
+            "event_sha256": "d2185a2b3eeb9abcb5e618d398e9c42668cc9655094ee0678b543757a1a21823"
+          },
+          {
+            "sequence": 2,
+            "event_type": "policy_check",
+            "occurred_at": "2026-03-10T08:00:03Z",
+            "actor": "policy.engine",
+            "content": {
+              "policy": "tool.allowlist",
+              "result": "allow",
+              "tool": "flare_screening"
+            },
+            "event_sha256": "f3e22ee8611517aa2c2718e4d7cf97f94030b450eeafe50e4e02d265c02046db"
+          },
+          {
+            "sequence": 3,
+            "event_type": "output",
+            "occurred_at": "2026-03-10T08:00:04Z",
+            "actor": "agent.odrm",
+            "content": {
+              "status": "allowed",
+              "tool": "flare_screening"
+            },
+            "event_sha256": "6e4bee464b217ba902c2832e4a26128cc5b155693172143f1790a7de83635716"
+          }
+        ],
+        "event_chain_hash": "252d62ab6552db5c40cebb30b5fa411ffa7e1e73e84aed40214983513df8724a",
+        "events_merkle_root": "1ed562419928b15b00095b4cab6328bb83a3d049ab4e2facc0d5cccc8a1511a2",
+        "trace_sha256": "50a375286cbae5e698c300b21f5d7f212c07cd9fdbbfe206255f0b7c08142e4e",
+        "previous_trace_sha256": null
+      }
+    }
+  ]
+}
