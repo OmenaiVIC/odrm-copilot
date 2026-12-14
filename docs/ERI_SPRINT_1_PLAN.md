@@ -217,9 +217,11 @@ Methods:
   `False` on any mismatch rather than raising.
 - `to_canonical_json() -> bytes` and `from_dict()` / `to_dict()` helpers.
 
-The payload hash has no domain prefix so it can be compared directly with a
-Valoris report digest when the payload is a Valoris report. The envelope hash
-is domain-separated.
+The payload hash has no domain prefix. It is computed over the full payload.
+Direct comparison with a Valoris report digest requires running
+`canonical_json` on the payload first. The golden vector payload is
+volatile-field-free, so `canonical_json(payload) == canonical_bytes(payload)`
+for that vector. The envelope hash is domain-separated.
 
 ### 6.4 `AgentTraceEnvelope`
 

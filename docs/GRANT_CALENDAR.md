@@ -22,14 +22,18 @@ Evidence Envelope project.
 
 | Date | Item | Type | Status | Next action | Owner |
 |---|---|---|---|---|---|
-| 2026-12-14 | Sprint 1 gates and evidence package | Internal | Pending audit | Run full gates; paste raw outputs | CTO |
+| 2026-12-14 | Sprint 1 gates and evidence package | Internal | Audited; committed as `9477499`; docs follow-up commit pending | Apply LOI, calendar, plan, and report fixes | CTO |
+| 2026-12-15 | Mozilla LOI review package | Mozilla Fellowship 2027-2028 | Draft | Confirm program, budget, and signatory | CTO |
+| 2026-12-16 | Mozilla LOI send target (internal) | Mozilla Fellowship 2027-2028 | Target; external deadline 2026-12-17 11:59 PM PT | Confirm current call and submission route | CTO |
 | 2026-12-18 | Extract `eri/` to `OmenaiVIC/eri` | Internal | Planned | `git subtree split -P eri -b eri-main` | Engineering |
-| 2026-12-19 | Mozilla LOI review package | Mozilla | Draft | Confirm program, budget, and signatory | CTO |
-| 2026-12-31 | Mozilla LOI send target | Mozilla | Target; program dates `verify` | Check current call and submission route | CTO |
+| Rolling | SCF Build Award follow-up | Stellar | `verify` | Confirm Valoris award status; define any Eri follow-on | CTO |
+| Rolling | Macro Grants | Macro Grants | Outreach (~USD 25K) | Follow up; compute + audit | CTO |
+| Applied | 16VC Founder Grants | 16VC | Applied (USD 10K) | Track decision | CTO |
+| 2027-01-15 | Cambridge Africa Climate Collaborative | Research fund | Research; dates `verify` | Check eligibility and African climate fit | Grants |
 | 2027-01-15 | Sprint 2 plan: external anchor and threat model | Internal | Planned | CTO approval before implementation | Engineering |
-| 2027-01-31 | SCF Build Award follow-up | Stellar | `verify` | Confirm Valoris award status; define any Eri follow-on | CTO |
+| 2027-01-31 | AI4D RICH Hub | African-led responsible AI | Research; dates `verify` | Up to USD 200K; check eligibility | Grants |
 | 2027-02-15 | NLnet NGI Zero call | NLnet | Research; dates `verify` | Check eligibility and next deadline | Grants |
-| 2027-03-01 | Mozilla Foundation / public-interest AI program | Mozilla | Research; dates `verify` | Compare fit with the LOI | Grants |
+| 2027-03-01 | Mozilla Foundation / public-interest AI program | Mozilla | `verify` | Confirm whether distinct from Fellowship 2027-2028 | Grants |
 | 2027-04-15 | Sloan Foundation exploratory inquiry | Sloan | Research; dates `verify` | Check LOI requirements and fit | Grants |
 | 2027-05-15 | Pilot partner commitments | Internal | Planned | Secure two letters of interest | Product |
 | 2027-06-15 | Sprint 3 tracer and public demo | Internal | Planned | Publish integration guide | Engineering |

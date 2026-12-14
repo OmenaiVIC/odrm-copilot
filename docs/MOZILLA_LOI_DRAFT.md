@@ -1,13 +1,13 @@
 # Letter of Intent - Eri: Open Evidence Envelope for AI Agents
 
-**Draft status:** Internal draft for CTO review. Not submitted. Program name,
-contact, budget, and external dates must be confirmed before sending.
+**Draft status:** Internal draft for CTO review. Not submitted. Contact,
+budget amounts, and external dates must be confirmed before sending.
 
 | | |
 |---|---|
 | Date | 2026-12-14 |
-| To | Mozilla public-interest AI funding program |
-| From | Eri project, Omenai |
+| To | Mozilla Fellowship 2027-2028 (Letter of Intent) |
+| From | Valoris (Eri project) |
 | Contact | `[name, role, email]` |
 | Subject | Support for an open, verifiable evidence format for AI agent outputs |
 
@@ -19,7 +19,7 @@ later changes are detectable. The goal is simple: an agent should be able to
 produce a portable record that a third party can verify without trusting the
 agent vendor, a proprietary dashboard, or a private database.
 
-Sprint 1, completed in December 2026, delivers:
+Sprint 1 (December 2026) delivers:
 
 - OEE v0.1, a public specification for evidence envelopes and agent traces.
 - A Python reference implementation with deterministic canonical JSON, SHA-256
@@ -91,9 +91,11 @@ stronger claim responsibly.
 | Contingency | `[amount]` | Q3 2027 |
 | **Total** | **`[amount]`** | |
 
-We can start within 30 days of an award. The first milestone is a public threat
-model and an external-anchor design review; both are useful even if later
-milestones change.
+The Fellowship 2027-2028 ceiling referenced in the current call is USD 125,000
+across 10 fellows and 12 months; the total above must sit at or under that
+figure. We can start within 30 days of an award. The first milestone is a public
+threat model and an external-anchor design review; both are useful even if
+later milestones change.
 
 ## 6. What we will report
 

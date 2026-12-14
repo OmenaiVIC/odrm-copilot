@@ -149,3 +149,12 @@ def test_round_trip_through_dict_preserves_hashes() -> None:
 
     assert restored == trace
     assert restored.verify() is True
+
+def test_event_order_changes_chain_and_root() -> None:
+    trace = make_trace()
+    events = list(trace.events)
+    events[1], events[2] = events[2], events[1]
+    swapped = trace.model_copy(update={"events": tuple(events)})
+
+    assert swapped.compute_event_chain_hash() != trace.event_chain_hash
+    assert swapped.compute_events_merkle_root() != trace.events_merkle_root

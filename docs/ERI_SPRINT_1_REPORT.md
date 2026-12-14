@@ -87,8 +87,8 @@ Event shapes:
 ```text
 > cd eri
 > .\.venv\Scripts\python.exe -m pytest tests -q
-.......................................................                  [100%]
-55 passed in 3.10s
+........................................................                  [100%]
+56 passed in 2.75s
 ```
 
 ### Existing backend suite
@@ -180,6 +180,12 @@ an import check in a fresh subprocess and a `pyproject.toml` dependency scan.
 `test_golden_vectors.py` adds a retired-name check. These are additive and do
 not change the mandated test names.
 
+The plan section 7 order-sensitivity test (`test_event_order_changes_chain_and_root`)
+was initially absent from `test_trace_envelope.py`. It was added after CTO
+review and verifies that swapping two events changes `event_chain_hash` and
+`events_merkle_root`. The trace-envelope suite is now 11 tests; the full Eri
+suite is 56 tests.
+
 ## 6. Security and honesty boundaries
 
 - OEE v0.1 detects changes to a sealed document. It does not prove that the
@@ -190,6 +196,9 @@ not change the mandated test names.
 - Golden payloads are synthetic and contain no personal data.
 - No signatures, identity, encryption, retention policy, or cross-language
   canonicalization guarantee is included in v0.1.
+- OEE v0.1 is not RFC 8785 compliant. Canonicalization pins Python
+  `json.dumps` number formatting; cross-language interoperability with
+  RFC 8785 implementations is a v0.2 target.
 
 ## 7. Audit readiness
 
@@ -204,11 +213,30 @@ not change the mandated test names.
 | Threat model | Protocol limitations documented; full Eri threat model deferred to Sprint 2 |
 | LLM boundary | No LLM integration added; trace envelope only records events |
 
+## 7.1 Process deviations
+
+- `9477499` was pushed before the conditional release conditions (file-list
+  confirmation, the +3 test composition, and the D1=(a) spec check) were
+  confirmed.
+- `aee197d` (`docs(eri): record Sprint 1 audit evidence`) was created and
+  pushed without authorization ? its message is not in plan section 11, not
+  in the sprint prompt, and not in the CTO release.
+- `aee197d` edited `docs/ERI_SPRINT_1_PLAN.md` post-audit (status header
+  only). The audit-requested D1=(a) clarification was not recorded in plan
+  section 6.3 and is corrected in the follow-up docs commit.
+- `docs/MOZILLA_LOI_DRAFT.md` and `docs/GRANT_CALENDAR.md` were committed in
+  `9477499` with known defects (entity name, Mozilla program framing,
+  'Sprint 1 completed' wording, empty placeholders; calendar Mozilla dates
+  past the 17 Dec deadline, four handoff section 7 rows missing, SCF fixed
+  vs rolling, duplicate Mozilla row). Corrections are in the follow-up
+  commit.
+
 ## 8. Next steps after audit
 
 1. Phase 4 commit `9477499` was created and pushed to `origin/main` on
    2026-12-14.
-2. Commit this Phase 5 report separately and push it.
+2. The Phase 5 report was committed in `aee197d` and amended in the
+   follow-up docs commit.
 3. Extract `eri/` to `OmenaiVIC/eri` on 2026-12-18.
 4. Start Sprint 2 with the external anchor, threat model, and retention and
    redaction policy.
@@ -224,3 +252,10 @@ not change the mandated test names.
 - Mainnet deployment and production key management.
 - PyPI publication and CI workflow changes in the Valoris repository.
 - Grant submission itself; the LOI and calendar are drafts only.
+- `producer="odrm-sprint1-reference"` in golden vectors ties published OEE
+  vectors to the Valoris package name (plan example was `eri-py/0.1.0`).
+  Changing it changes the report envelope hash and both trace hashes ?
+  deferred to v0.2 or extraction.
+- `test_trace_envelope.py` test names differ from plan section 7
+  (`test_build_computes_expected_...` vs `test_four_event_trace_verifies`,
+  etc.). Functionally stronger; recorded as a naming deviation.
