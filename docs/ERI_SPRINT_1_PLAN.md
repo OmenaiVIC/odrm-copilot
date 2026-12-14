@@ -2,19 +2,20 @@
 
 | | |
 |---|---|
-| Status | Approved - Phase 4 complete; awaiting CTO audit |
+| Status | Approved - Phase 4 committed and pushed; Phase 5 report finalizing |
 | Date | 2026-12-14 |
 | Baseline | `0151452` (working tree clean) |
 | Product | Eri |
 | Protocol | Open Evidence Envelope (OEE) v0.1 |
 | Phase 4 authorization | Authorized 2026-12-14 |
-| Phase 5 authorization | Pending CTO audit |
+| Phase 5 authorization | Report recorded after Phase 4 audit |
 
 The CTO approved this plan and authorized Phase 4 on 2026-12-14. Implementation
-is complete and the Phase 4 gate evidence is recorded in
-`ERI_SPRINT_1_REPORT.md`. No commit or push is made until the Phase 4 audit is
-complete. This document remains the Phase 2 deliverable; later status changes
-are audit notes, not changes to the approved scope.
+is complete, the Phase 4 gate evidence is recorded in
+`ERI_SPRINT_1_REPORT.md`, and the audited implementation was committed as
+`9477499` and pushed to `origin/main`. This document remains the Phase 2
+deliverable; later status changes are audit notes, not changes to the approved
+scope.
 
 ---
 
