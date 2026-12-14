@@ -1,118 +1,114 @@
-# Letter of Intent - Eri: Open Evidence Envelope for AI Agents
+# Mozilla Fellowship 2027-2028 - LOI Form Content
 
-**Draft status:** Internal draft for CTO review. Not submitted. Contact,
-budget amounts, and external dates must be confirmed before sending.
+**Status:** Submission-ready field map. The Builder Profile prose is to be typed
+into the TFAForms textarea by the founder, in their own voice (RFP AI-use
+policy).
+**Deadline:** 2026-12-17 11:59 PM PT = 2026-12-18 ~8:59 AM Lagos (UTC+1).
+**Submit target:** 2026-12-17 evening Lagos, after extraction and before local
+midnight.
+**Supersedes:** The previous grant-proposal draft in this file. This is a form
+field map for the Mozilla Fellowship 2027-2028 LOI, not a grant proposal.
 
-| | |
+## Form entry point
+
+- Landing page: https://www.mozillafoundation.org/en/what-we-do/grantmaking/fellowship/2027-call-for-applications/
+- LOI form: TFAForms URL (save progress / resume; token valid until ~14 Jan
+  2027)
+- Reached via the landing page. Do not rely solely on the token URL; refresh
+  from the landing page on submission day.
+
+## Section 1 - Applicant Information & Eligibility
+
+| Field | Value |
 |---|---|
-| Date | 2026-12-14 |
-| To | Mozilla Fellowship 2027-2028 (Letter of Intent) |
-| From | Valoris (Eri project) |
-| Contact | `[name, role, email]` |
-| Subject | Support for an open, verifiable evidence format for AI agent outputs |
+| Full Name | Victor Omenai |
+| Preferred Name | Victor |
+| Email Address | omenaivictor@gmail.com |
+| Current Location (City, Country) | `[CITY]`, Nigeria - founder must fill in |
+| Current Role & Organization/Affiliation | Lead Product & Systems Architect, Valoris (Eri project) |
+| LinkedIn Profile URL | https://www.linkedin.com/in/victor-olumese-omenai/ |
+| GitHub URL | https://github.com/OmenaiVIC |
+| Builder Profile | See Builder Profile below - 200 words max, founder's own voice |
+| Professional Website/Portfolio URL | https://odrm-copilot.vercel.app/?demo=true |
+| Years of Relevant Professional Experience | 11-15 |
+| Fellowship Availability | Yes |
+| Legal Eligibility | Yes |
 
-## 1. What we are proposing
+## Builder Profile (200 words max) - facts and structure
 
-Eri is building the Open Evidence Envelope (OEE), a small open standard and
-reference implementation for sealing a JSON payload or an AI agent trace so that
-later changes are detectable. The goal is simple: an agent should be able to
-produce a portable record that a third party can verify without trusting the
-agent vendor, a proprietary dashboard, or a private database.
+The RFP prompt: "Do you have a public link that we can open: a repo, demo,
+dataset, deployment, paper, or recording of a performance that we can view?"
+The RFP also says: "Show us the thing... Tell us who uses it and how you know."
 
-Sprint 1 (December 2026) delivers:
+### Facts to work in (do not invent, do not pad)
 
-- OEE v0.1, a public specification for evidence envelopes and agent traces.
-- A Python reference implementation with deterministic canonical JSON, SHA-256
-  domain separation, event chaining, and a Merkle root.
-- Three published golden vectors, including a four-event agent trace and a
-  tool-call plus policy-check trace.
-- A local JSONL file anchor and a command-line verifier.
-- A test suite that reproduces the golden hashes and rejects one-field tampering.
+- **Eri** - https://github.com/OmenaiVIC/eri - OEE v0.1 spec, `eri` Python
+  package (canonical JSON, Merkle root, `EvidenceEnvelope`,
+  `AgentTraceEnvelope`, file anchor, CLI), 56 tests, three golden vectors.
+  Extraction target: 17 Dec 2026; verify the link resolves before submission.
+- **Valoris** - https://odrm-copilot.vercel.app/?demo=true - climate flare-gas
+  screening flagship, 724 backend + 87 frontend tests.
+- **Soroban Testnet contract** -
+  `CAHKR2NWLYLUQZOQDAIKK5EPLCIAIOHGV5T5UDNILRHGMWNPF5C272PE` - SEP-0055 build
+  attestation.
+- **CineX** - creative-sector financing platform on Bitcoin/Stacks - 322
+  contract + 235 backend tests, 34 creative-community stakeholders.
+- **Career shape** - 10+ years in programme development, grants, and operations
+  (2014-present); technical shipping since 2025.
+- **Status** - pre-seed, live demo, no pilot users yet.
 
-The package is deliberately standalone. It does not depend on Valoris, our
-methane-screening application, and it is designed to be extracted into its own
-repository on 18 December 2026.
+### Structural scaffold (use as outline, write prose yourself)
 
-## 2. The gap
+1. What I build: tamper-evident AI agent traces - open protocol + open-source
+   verifier, anchored on Stellar by default, chain-agnostic.
+2. What exists now: Eri repo + Valoris live demo + Soroban contract + test
+   counts.
+3. The gap: the IETF agent audit trail draft (Oct 2026) defines the format, but
+   no productized verifiable layer exists; African AI deployers (health,
+   climate, agriculture) must prove compliance to donors and regulators without
+   trusting a vendor.
+4. Status: pre-seed; live demo; no pilots yet.
+5. Career: 10+ years programme/grants leadership now applied to shipping
+   open-source technical systems.
 
-AI agents increasingly make or inform high-stakes decisions, but their records
-are usually logs controlled by the operator. A log can be edited, truncated, or
-reconstructed after the fact. Existing observability tools are useful for
-debugging, but they rarely produce a compact artifact that an external auditor,
-regulator, or community can verify on its own.
+### Links to embed inline
 
-This gap matters most where evidence is contested and resources are scarce:
-methane abatement, environmental permits, public procurement, benefit
-eligibility, and community monitoring. The people affected by an automated
-decision often cannot inspect how it was produced or whether the record was
-changed.
+- https://github.com/OmenaiVIC/eri
+- https://odrm-copilot.vercel.app/?demo=true
+- https://github.com/OmenaiVIC/odrm-copilot
 
-## 3. What Mozilla funding would support
+### DO NOT
 
-We are seeking support for the next three milestones:
+- Copy-paste prose from this file. The RFP flags AI-generated text.
+- Claim pilot users, partnerships, or grants not yet secured.
+- Overclaim seniority - say "10+ years in grants/programme leadership, now
+  shipping open-source technical systems."
+- Use "revolutionary," "passionate about," or "my mission."
+- Exceed 200 words.
+- Submit before the extraction link resolves.
 
-1. **External anchoring and threat model (Sprint 2, Q1 2027).** Add an
-   independent anchor so the envelope hash can be witnessed outside the
-   producer's control, publish the Eri threat model, and document retention and
-   redaction rules.
-2. **Agent tracing and adoption (Sprint 3, Q2 2027).** Build a minimal tracer
-   for a widely used agent framework, publish integration guidance, and run two
-   public-interest pilots with partners who handle sensitive decisions.
-3. **Independent review and release (Q3 2027).** Commission a focused security
-   review of the hashing and verification code, publish the review, and ship a
-   stable OEE v1.0 candidate with a public verifier.
+## Section 2 - Fellowship Track and Focus
 
-We are not requesting funds to build a proprietary product or a hosted service.
-The specification, reference implementation, golden vectors, and integration
-guidance will remain open source under the MIT License. Mozilla support would
-pay for engineering time, independent review, documentation, and pilot
-coordination.
+| Field | Value |
+|---|---|
+| Track | Track II: Independent Fellow |
+| Primary Issue Area | Shared security and audit infrastructure for small organizations |
+| If Wildcard, explain (50 words) | N/A - not Wildcard |
 
-## 4. Why Mozilla
+## Submission timing
 
-Eri advances several Mozilla priorities at once: trustworthy AI, transparency
-and accountability, open standards, and technology that serves the public rather
-than only well-resourced institutions. The work is protocol-level and
-vendor-neutral, so it can be adopted by many agents and platforms instead of
-becoming another silo.
+1. **2026-12-17 morning Lagos** - extract `eri/` to `OmenaiVIC/eri`; verify the
+   repo and the Eri link resolve; add README, LICENSE (MIT), CONTRIBUTING, and
+   CODE_OF_CONDUCT to the new repository.
+2. **2026-12-17 evening Lagos** - submit the TFAForms LOI. Deadline is 11:59 PM
+   PT on 17 Dec = 8:59 AM Lagos on 18 Dec. Do not wait for Friday morning.
+3. **Record** - screenshot the submission confirmation, save it locally, then
+   add a row to `docs/GRANT_CALENDAR.md`:
+   `2026-12-17 | Mozilla Fellowship 2027-2028 LOI | submitted`.
 
-We are also committed to honest scope. OEE v0.1 detects tampering; it does not
-prove that a payload is true, and a local file anchor is not an independent
-witness. The proposal funds the external anchor and review needed to make the
-stronger claim responsibly.
+## Fallback
 
-## 5. Budget and timeline
-
-| Item | Amount | Timing |
-|---|---|---|
-| Engineering, specification, and documentation | `[amount]` | Q1-Q3 2027 |
-| Independent security review | `[amount]` | Q3 2027 |
-| Pilot coordination and travel | `[amount]` | Q2-Q3 2027 |
-| Contingency | `[amount]` | Q3 2027 |
-| **Total** | **`[amount]`** | |
-
-The Fellowship 2027-2028 ceiling referenced in the current call is USD 125,000
-across 10 fellows and 12 months; the total above must sit at or under that
-figure. We can start within 30 days of an award. The first milestone is a public
-threat model and an external-anchor design review; both are useful even if
-later milestones change.
-
-## 6. What we will report
-
-- Quarterly public progress notes in the Eri repository.
-- A reproducible test command and golden-vector check for every release.
-- A public security-review report and remediation record.
-- A short pilot report describing what worked, what failed, and what we changed.
-
-## 7. Closing
-
-This letter is an expression of intent, not a grant application. It contains no
-confidential information. We would welcome the chance to discuss whether the
-program's current priorities fit this work, and to tailor the budget and
-milestones to the funder's requirements.
-
-Sincerely,
-
-`[name]`
-`[role]`, Eri project
-`[email]`
+If extraction fails on 17 Dec, submit with
+`https://github.com/OmenaiVIC/odrm-copilot/tree/main/eri` and record the
+submission-time state in the calendar. The repo link must resolve at submission
+time.

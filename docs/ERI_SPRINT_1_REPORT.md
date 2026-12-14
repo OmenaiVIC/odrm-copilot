@@ -24,7 +24,7 @@ Sprint 1 delivered a standalone `eri` package that is independent of Valoris:
 - Three golden vectors: one report envelope and two agent traces.
 - Tests for every new code file, plus boundary and golden-vector acceptance
   tests.
-- Mozilla LOI draft and grant calendar.
+- Mozilla LOI form content map and grant calendar.
 - No change to `backend/`, `frontend/`, `contracts/`, root configuration, or any
   existing Valoris test.
 
@@ -237,7 +237,7 @@ suite is 56 tests.
    2026-12-14.
 2. The Phase 5 report was committed in `aee197d` and amended in the
    follow-up docs commit.
-3. Extract `eri/` to `OmenaiVIC/eri` on 2026-12-18.
+3. Extract `eri/` to `OmenaiVIC/eri` on 2026-12-17.
 4. Start Sprint 2 with the external anchor, threat model, and retention and
    redaction policy.
 

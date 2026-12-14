@@ -26,9 +26,9 @@ specification, a Python reference implementation that canonicalizes payloads,
 computes Valoris-compatible Merkle roots, wraps reports and agent traces in
 tamper-evident envelopes, records local file anchors, and verifies envelopes
 from the command line. The sprint also ships three golden vectors, a full
-test suite, and the first grant-facing documents (Mozilla LOI draft and grant
-calendar). Eri lives under `eri/` and imports nothing from `odrm`; the Valoris
-flagship is not modified.
+test suite, and the first grant-facing documents (Mozilla LOI form content map
+and grant calendar). Eri lives under `eri/` and imports nothing from `odrm`; the
+Valoris flagship is not modified.
 
 ## 2. Scope traceability
 
@@ -84,7 +84,7 @@ flagship is not modified.
 | 10 | CLI verifier | `python -m eri verify <path>` exit 0/1; subprocess tests |
 | 11 | Test coverage | New test suite plus unchanged 724 backend and 87 frontend tests |
 | 12 | Lint and types | `ruff check eri/src eri/tests`; `mypy eri/src` |
-| 13 | Grant documents | Plan, Mozilla LOI draft, grant calendar, sprint report |
+| 13 | Grant documents | Plan, Mozilla LOI form content map, grant calendar, sprint report |
 
 ## 4. Files to create
 
@@ -454,7 +454,7 @@ environment).
 | # | Item | Impact of this sprint | Status after Sprint 1 | Evidence or deferral |
 |---|---|---|---|---|
 | 1 | Scope traceability | Defines Eri's first product boundary, protocol version, and extraction plan | Compliant | This plan and the OEE spec |
-| 2 | Repo hygiene | Adds an isolated package tree, package metadata, and no dead Valoris code | Partial | Eri-specific README, LICENSE, CONTRIBUTING, and CODE_OF_CONDUCT are deferred to the 2026-12-18 extraction so the new repository can own them |
+| 2 | Repo hygiene | Adds an isolated package tree, package metadata, and no dead Valoris code | Partial | Eri-specific README, LICENSE, CONTRIBUTING, and CODE_OF_CONDUCT are created in `OmenaiVIC/eri` after the 2026-12-17 extraction; they are not carried from Valoris |
 | 3 | Integration tests | File-anchor and CLI subprocess tests cross process and filesystem boundaries | Compliant | Raw pytest output in Phase 4 |
 | 4 | Threat model | Adds protocol-level security considerations and limitations | Partial | Full Eri threat model deferred to Sprint 2; OEE spec documents tamper assumptions |
 | 5 | Dataflow diagram | Describes payload to envelope to anchor to verifier flow in prose | Partial | Standalone Eri dataflow diagram deferred to Sprint 2 |
@@ -467,7 +467,7 @@ environment).
 
 ## 10. Post-sprint extraction
 
-On Thursday 18 December 2026 the `eri/` folder is extracted into its own
+On Thursday 17 December 2026 the `eri/` folder is extracted into its own
 repository, `OmenaiVIC/eri`, with:
 
 ```powershell
@@ -487,7 +487,8 @@ After extraction:
 - `eri/tests/` remains the test root.
 - `eri/spec/` remains the spec root.
 - The Eri repository owns its README, LICENSE, CONTRIBUTING, and
-  CODE_OF_CONDUCT from that point forward.
+  CODE_OF_CONDUCT from that point forward; these are new files in
+  `OmenaiVIC/eri`, not carried from Valoris.
 
 ## 11. Commit
 
